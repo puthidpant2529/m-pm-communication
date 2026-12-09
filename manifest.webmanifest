@@ -1,0 +1,18 @@
+{
+ "name": "M-PM สื่อสารถึงทีม",
+ "short_name": "M-PM สื่อสาร",
+ "description": "ข่าวสาร มาตรการ ความปลอดภัย และแบบสำรวจ สำหรับทีม M-PM",
+ "id": "./",
+ "start_url": "./?src=app",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "th",
+ "theme_color": "#0B5CAB",
+ "background_color": "#EAF4FC",
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
