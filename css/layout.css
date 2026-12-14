@@ -1,0 +1,14 @@
+/* layout.css — แถบหัว เมนูคอมพิวเตอร์ แถบล่างมือถือ และพื้นที่หลัก
+    */
+.top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:5}
+.top .in{max-width:1180px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:20px}.top .menu,.top #callTop{display:none}
+.brand{display:flex;align-items:center;gap:12px;font-size:18px;color:#fff;text-decoration:none;margin-inline-end:auto}.brand img{height:30px;width:auto;display:block}.brand span{border-inline-start:1.5px solid rgba(255,255,255,.5);padding-inline-start:12px}
+.menu{display:flex;gap:6px}.menu a{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;color:rgba(255,255,255,.88);text-decoration:none;font:500 17px 'Prompt',sans-serif}
+.menu a.on{background:#fff;color:#0B5CAB;font-weight:600}.menu a.on svg{color:#0B5CAB}
+.ghost{background:transparent;border:1.5px solid #fff!important;color:#fff}
+.bottom{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);text-decoration:none;font:500 14px 'Prompt',sans-serif;padding:4px 0;min-height:52px}
+.bottom a.on{color:var(--pri);font-weight:600}.bottom a.on svg{color:var(--pri)}.bottom svg.i{width:27px;height:27px}
+main{max-width:1180px;margin:auto;padding:22px 20px 120px}
+.note{font-size:14px;color:var(--muted);margin:4px 0 0}
+@media(min-width:860px){.top .in{padding:12px 24px}.brand img{height:38px}.brand{font-size:20px}.top .menu{display:flex}.top #callTop{display:inline-flex}.bottom{display:none}main{padding:36px 24px 56px}}

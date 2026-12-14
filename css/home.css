@@ -1,0 +1,19 @@
+/* home.css — หน้าแรก: การ์ดด่วน ปุ่มอ่านเรื่องใหม่ หมวด
+    */
+.hello h1{font-size:clamp(30px,4vw,38px)}.hello p{margin:2px 0 0;color:var(--muted);font-size:18px}
+.r1{display:grid;gap:16px;margin-top:20px}
+.urg{background:var(--urg);color:var(--urg-ink);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.urg .h{display:flex;align-items:center;gap:8px;font-size:18px}.urg h2{font:600 clamp(20px,2.4vw,26px)/1.4 'Sarabun',sans-serif;text-wrap:balance}
+.urg button{background:#FFFFFF;color:#14213D;width:100%}
+.new{background:var(--pri);color:var(--pri-ink);border-radius:22px;padding:18px 22px;font-size:20px;width:100%;min-height:64px}
+.new small{display:block;font:600 16px 'Sarabun',sans-serif;opacity:.85}
+.lab{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px}.lab h2{font-size:21px}.lab a{color:var(--link);font:600 16px 'Prompt',sans-serif;text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tiles .tile:last-child:nth-child(odd){grid-column:1/-1;min-height:96px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:start;color:var(--ink);font-size:19px;min-height:128px}
+.tile .tp{display:flex;justify-content:space-between;align-items:flex-start}
+.sq{width:48px;height:48px;border-radius:14px;background:var(--t);color:var(--c);display:grid;place-items:center}.sq svg.i{width:28px;height:28px}
+.badge{background:var(--c);color:var(--bg);border-radius:999px;padding:3px 10px;font:600 14px 'Prompt',sans-serif}
+.latest,.latest-lab{display:none!important}
+@media(min-width:860px){.r1{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr);align-items:stretch}.urg{justify-content:space-between}.urg button{width:auto;align-self:flex-start;padding-inline:36px}
+.new{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:start;height:100%;font-size:28px;padding:22px 26px}.new small{font-size:17px}
+.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tiles .tile:last-child:nth-child(odd){grid-column:auto;min-height:128px}.latest-lab{display:flex!important}.latest{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.m-contacts{display:none}}

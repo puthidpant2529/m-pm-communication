@@ -1,0 +1,40 @@
+/* app.js — สลับหน้า ปุ่มลัด และเริ่มแอป (boot) · โหลดเป็นไฟล์สุดท้าย */
+function nav(view){
+ const L=[['home','หน้าแรก','home'],['all','หมวดหมู่','grid'],['search','ค้นหา','search']];
+ const on=k=>(k==='home'&&view==='home')||(k==='all'&&(view==='all'||view==='item'))||(k==='search'&&view==='search');
+ const h=L.map(([k,l,i])=>`<a href="#${k}" class="${on(k)?'on':''}">${ic(i)}<span>${l}</span></a>`).join('');
+ document.getElementById('menu').innerHTML=h;document.getElementById('bottom').innerHTML=h;
+}
+function route(){
+ try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
+ const h=location.hash.slice(1)||'home';if(!h.startsWith('item-')||h.slice(5)!==cur){endRead();cur=null}
+ if(h.startsWith('item-')){nav('item');item(h.slice(5))}
+ else if(h==='all'){nav('all');all()}
+ else if(h==='search'){nav('search');all();document.getElementById('q').focus()}
+ else{nav('home');home()}
+ window.scrollTo(0,0);
+}
+app.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const t=e.target.closest('[data-cat]');if(t){filter=t.dataset.cat;query='';location.hash='all';return}
+ const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===f));drawList()}
+});
+const sheet=document.getElementById('sheet');
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('open')});
+addEventListener('keydown',e=>{if(e.key!=='Tab')return;const d=document.querySelector('.modal.open,.zoom.open,.sheet.open');if(!d)return;const f=[...d.querySelectorAll('button,a[href],input,select')].filter(x=>x.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.classList.remove('open');closeZ();document.getElementById('howto').classList.remove('open')}});
+let wasWide=matchMedia('(min-width:860px)').matches;
+addEventListener('resize',()=>{const w=matchMedia('(min-width:860px)').matches;if(w!==wasWide){wasWide=w;if((location.hash.slice(1)||'home')==='home')home()}});
+async function boot(){
+ const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(f);return r.json()};
+ try{const [cfg,ct]=await Promise.all([get('config.json'),get('content.json')]);CFG=cfg;CFG._updated=ct.updated;const t=new Date(),td=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;ITEMS=(ct.items||[]).filter(x=>!x.expires||td<=x.expires)}
+ catch(e){app.innerHTML='<div class="hello"><h1>โหลดข้อมูลไม่ได้</h1><p>ตรวจสอบอินเทอร์เน็ต แล้วลองเปิดใหม่อีกครั้ง</p></div>';return}
+ byDate=[...ITEMS].sort((a,b)=>b.date.localeCompare(a.date));
+ log('open_app');
+ addEventListener('hashchange',route);route();foot();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ initPush();
+ if('caches' in window)caches.open('mpm-img').then(c=>Promise.all(ITEMS.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||c.add(x.img).catch(()=>{}))))).catch(()=>{});
+ if(!(user&&user.emp))setTimeout(()=>onboard(),400);
+}
+boot();

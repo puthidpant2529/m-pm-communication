@@ -1,0 +1,33 @@
+/* log.js — ระบุอุปกรณ์/ผู้ใช้ และบันทึก Log ไป Google Form  ⚠️ ส่วนวัดผล แก้เมื่อจำเป็นเท่านั้น */
+/* ===== การติดตั้ง / ผู้ใช้ / บันทึกการใช้งาน ===== */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const UA=navigator.userAgent||'';
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(UA);
+const isLINE=/\bLine\//i.test(UA);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const device=isIOS?'ios':isAndroid?'android':'desktop';
+let devId=LS.get('mpm-dev','');if(!devId){devId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).slice(0,13);LS.set('mpm-dev',devId)}
+let user=LS.get('mpm-user',null);
+const SRC=(()=>{let v=new URLSearchParams(location.search).get('src');if(v&&/^(line|qr|push|app|email|web)$/.test(v)){try{sessionStorage.setItem('mpm-src',v)}catch(e){}}else{try{v=sessionStorage.getItem('mpm-src')}catch(e){}}return v||(standalone?'app':'web')})();
+const pend=[];
+function log(action,item='',secs=''){
+ const f=CFG.form;if(!f||!f.url||!f.fields)return;
+ if(!(user&&user.emp)){if(pend.length<50)pend.push([action,item,secs]);return}
+ const v={emp:(user&&user.emp)||('dev-'+devId),site:(user&&user.site)||'',item,action,src:SRC,device:device+(standalone?'-app':''),secs:secs===''?'':String(secs)};
+ const b=new URLSearchParams();for(const k in f.fields)if(f.fields[k])b.append(f.fields[k],v[k]??'');
+ try{if(navigator.sendBeacon&&navigator.sendBeacon(f.url,b))return}catch(e){}
+ try{fetch(f.url,{method:'POST',mode:'no-cors',body:b,keepalive:true})}catch(e){}
+}
+let cur=null,t0=0;
+function endRead(){if(cur&&t0){const sec=Math.round((Date.now()-t0)/1000);if(sec>=3)log('read',cur,Math.min(sec,1800))}t0=0}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')endRead();else if(cur)t0=Date.now()});
+addEventListener('pagehide',endRead);
+/* บันทึกการกดต่างๆ */
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a)return;
+ if(a.classList.contains('golink'))log('survey_click',cur||'',a.querySelector('small')?a.querySelector('small').textContent:'');
+ else if(a.dataset.ask)log('ask',cur||'',a.dataset.ask);
+ else if((a.getAttribute('href')||'').startsWith('tel:'))log('call',cur||'home');
+},true);
+let sT=0;document.addEventListener('input',e=>{if(e.target.id==='q'){clearTimeout(sT);sT=setTimeout(()=>{const v=e.target.value.trim();if(v.length>=2)log('search',v.slice(0,60))},1500)}});
