@@ -7,6 +7,17 @@
   "Enco (PTIC/PSRC/RASC)",
   "สำนักงาน / อื่นๆ"
  ],
- "form": null,
+ "form": {
+  "url": "https://docs.google.com/forms/d/e/1FAIpQLScXXtVa6VCJJlLuuePw8MiyLVU14_ANcYOVs9V9Ln9QVPAOrw/formResponse",
+  "fields": {
+   "emp": "entry.1956781034",
+   "site": "entry.1507110076",
+   "item": "entry.1263109897",
+   "action": "entry.1006001710",
+   "src": "entry.294204821",
+   "device": "entry.2079474680",
+   "secs": "entry.218714006"
+  }
+ },
  "onesignalAppId": ""
 }
