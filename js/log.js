@@ -11,14 +11,32 @@ let devId=LS.get('mpm-dev','');if(!devId){devId=(crypto.randomUUID?crypto.random
 let user=LS.get('mpm-user',null);
 const SRC=(()=>{let v=new URLSearchParams(location.search).get('src');if(v&&/^(line|qr|push|app|email|web)$/.test(v)){try{sessionStorage.setItem('mpm-src',v)}catch(e){}}else{try{v=sessionStorage.getItem('mpm-src')}catch(e){}}return v||(standalone?'app':'web')})();
 const pend=[];
+/* คิว Log ที่ยังส่งไม่ได้ (ไม่มีเน็ต/สัญญาณหลุด) เก็บไว้ในเครื่อง แล้วส่งให้ครบเมื่อกลับมาออนไลน์ */
+const QK='mpm-q',QMAX=500;
+const qGet=()=>LS.get(QK,[]),qSet=q=>LS.set(QK,q.slice(-QMAX));
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+function post(body){return fetch(CFG.form.url,{method:'POST',mode:'no-cors',body:new URLSearchParams(body),keepalive:true})}
+let flushing=false;
+async function flushQ(){
+ const f=CFG.form;if(flushing||!f||!f.url||navigator.onLine===false)return;
+ let q=qGet();if(!q.length)return;
+ flushing=true;
+ try{while(q.length){await post(q[0]);q.shift();qSet(q)}}catch(e){}   /* หยุดเมื่อส่งไม่ผ่าน ไว้ลองใหม่รอบหน้า */
+ flushing=false;
+}
 function log(action,item='',secs=''){
  const f=CFG.form;if(!f||!f.url||!f.fields)return;
- if(!(user&&user.emp)){if(pend.length<50)pend.push([action,item,secs]);return}
- const v={emp:(user&&user.emp)||('dev-'+devId),site:(user&&user.site)||'',item,action,src:SRC,device:device+(standalone?'-app':''),secs:secs===''?'':String(secs)};
- const b=new URLSearchParams();for(const k in f.fields)if(f.fields[k])b.append(f.fields[k],v[k]??'');
- try{if(navigator.sendBeacon&&navigator.sendBeacon(f.url,b))return}catch(e){}
- try{fetch(f.url,{method:'POST',mode:'no-cors',body:b,keepalive:true})}catch(e){}
+ if(!(user&&user.emp)){if(pend.length<50)pend.push([action,item,secs,stamp()]);return}
+ const at=arguments[3]||stamp();
+ const v={emp:(user&&user.emp)||('dev-'+devId),site:(user&&user.site)||'',item,action,src:SRC,device:device+(standalone?'-app':''),secs:secs===''?'':String(secs),at};
+ const body=[];for(const k in f.fields)if(f.fields[k])body.push([f.fields[k],v[k]??'']);
+ const keep=()=>{const q=qGet();q.push(body);qSet(q)};
+ if(navigator.onLine===false||qGet().length){keep();flushQ();return}   /* ออฟไลน์ หรือมีคิวค้าง → ต่อคิว ให้ลำดับเวลาไม่สลับ */
+ try{post(body).catch(keep)}catch(e){keep()}
 }
+addEventListener('online',flushQ);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flushQ()});
+setInterval(flushQ,60000);
 let cur=null,t0=0;
 function endRead(){if(cur&&t0){const sec=Math.round((Date.now()-t0)/1000);if(sec>=3)log('read',cur,Math.min(sec,1800))}t0=0}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')endRead();else if(cur)t0=Date.now()});
