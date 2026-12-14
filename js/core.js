@@ -20,4 +20,20 @@ let byDate=[];
 const unread=()=>byDate.filter(i=>!seen.has(i.id));
 const day=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
 let filter='all',query='';
+/* คำที่ช่างพิมพ์ต่างกันแต่หมายถึงเรื่องเดียวกัน: พิมพ์คำไหนในกลุ่มก็หาเจอ */
+const SYN=[['ot','โอที','ล่วงเวลา','ค่าล่วงเวลา'],['pvd','กองทุนสำรองเลี้ยงชีพ','กองทุนสำรอง','กองทุน','สำรองเลี้ยงชีพ'],['เคลม','ค่ารักษา','ค่ารักษาพยาบาล','ประกัน','ประกันสุขภาพ','allianz','awp'],['วันหยุด','วันหยุดประเพณี','holiday','ปฏิทิน'],['เงินเดือน','payroll','ค่าจ้าง'],['ลาพักร้อน','พักร้อน'],['sap','successfactors','ซักเซส'],['ความปลอดภัย','safety','เซฟตี้'],['แบบสำรวจ','survey','แบบประเมิน']];
+const alts=w=>{const g=SYN.find(x=>x.includes(w));return g||[w]};
+const hay=i=>[i.title,i.summary,i.key,i.keys,CATS[i.cat]&&CATS[i.cat].full,(i.rows||[]).map(r=>r.t).join(' ')].join(' ').toLowerCase();
+const match=(i,t)=>{const h=hay(i);return t.split(/\s+/).filter(Boolean).every(w=>alts(w).some(a=>h.includes(a)))};
+/* วันนี้ และนับวันถึงกำหนด (เวลาเครื่อง) */
+const tdISO=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const daysTo=d=>{const [y,m,dd]=d.split('-').map(Number),t=new Date();return Math.round((new Date(y,m-1,dd)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+/* ป้ายนับถอยหลัง: due = วันสุดท้ายที่ต้องทำ · on = วันจัดงาน */
+function when(i){
+ if(i.due){const n=daysTo(i.due);if(n<0)return null;return {t:n===0?'วันนี้วันสุดท้าย':`เหลือ ${n} วัน`,hot:n<=3}}
+ if(i.on){const n=daysTo(i.on);if(n<0)return null;return {t:n===0?'วันนี้':n===1?'พรุ่งนี้':`อีก ${n} วัน`,hot:n<=1}}
+ return null}
+const whenHTML=i=>{const w=when(i);return w?`<span class="when${w.hot?' hot':''}">${w.t}</span>`:''};
+const dLong=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
+let prevView='home',lastList='all';
 const app=document.getElementById('app');

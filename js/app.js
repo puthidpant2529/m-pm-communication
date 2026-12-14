@@ -8,10 +8,11 @@ function nav(view){
 function route(){
  try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
  const h=location.hash.slice(1)||'home';if(!h.startsWith('item-')||h.slice(5)!==cur){endRead();cur=null}
- if(h.startsWith('item-')){nav('item');item(h.slice(5))}
- else if(h==='all'){nav('all');all()}
- else if(h==='search'){nav('search');all();document.getElementById('q').focus()}
- else{nav('home');home()}
+ /* คำค้นใช้เฉพาะตอนค้นหา: ออกจากหน้าค้นหาแล้วล้างทิ้ง ยกเว้นกดกลับมาจากเรื่องที่เปิดจากผลค้นหา */
+ if(h.startsWith('item-')){nav('item');item(h.slice(5));prevView='item'}
+ else if(h==='all'){if(prevView!=='item'||lastList!=='all')query='';lastList='all';nav('all');all('all');prevView='all'}
+ else if(h==='search'){if(prevView!=='item'||lastList!=='search'){query='';filter='all'}lastList='search';nav('search');all('search');if(!query)document.getElementById('q').focus();prevView='search'}
+ else{nav('home');home();prevView='home';lastList='all';query=''}
  window.scrollTo(0,0);
 }
 app.addEventListener('click',e=>{
