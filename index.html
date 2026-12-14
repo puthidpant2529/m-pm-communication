@@ -193,8 +193,8 @@ a.dial[aria-disabled=true]{opacity:.35;pointer-events:none}
  <h2 id="onbT">ยินดีต้อนรับ</h2>
  <p>กรอกข้อมูล 2 ข้อ ครั้งเดียวเท่านั้น ใช้เวลาไม่ถึง 1 นาที</p>
  <label for="fEmp">รหัสพนักงาน</label>
- <input id="fEmp" inputmode="numeric" autocomplete="off" placeholder="ขึ้นต้นด้วย 2 หรือ 9" maxlength="14" aria-describedby="fEmpHint">
- <div class="hint" id="fEmpHint">พนักงานประจำขึ้นต้นด้วย 2 · พนักงานสัญญาจ้างขึ้นต้นด้วย 9</div>
+ <input id="fEmp" inputmode="numeric" autocomplete="off" placeholder="รหัส 8 หลัก" maxlength="14" aria-describedby="fEmpHint">
+ <div class="hint" id="fEmpHint">ตัวเลข 8 หลัก · พนักงานประจำขึ้นต้นด้วย 2 · พนักงานสัญญาจ้างขึ้นต้นด้วย 9</div>
  <label for="fSite">ไซต์ที่ทำงาน</label>
  <select id="fSite"></select>
  <div class="consent"><svg viewBox="0 0 24 24"><use href="#i-safety"/></svg><span>ระบบบันทึกการเปิดอ่าน เพื่อวัดผลการสื่อสารของหน่วยงาน และใช้เตือนซ้ำเมื่อยังไม่ได้อ่านเรื่องด่วน <b>ไม่ใช้ประเมินตัวบุคคล</b> · <a href="#" class="pdpa">อ่านรายละเอียด</a></span></div>
@@ -344,7 +344,7 @@ function onboard(force){
   if(!emp){er.textContent='กรุณาใส่รหัสพนักงาน';e.focus();return}
   if(!/^\d+$/.test(emp)){er.textContent='รหัสพนักงานต้องเป็นตัวเลขเท่านั้น';e.focus();return}
   if(!/^[29]/.test(emp)){er.textContent='รหัสพนักงานต้องขึ้นต้นด้วย 2 หรือ 9';e.focus();return}
-  if(emp.length<5||emp.length>10){er.textContent='จำนวนหลักของรหัสพนักงานไม่ถูกต้อง ลองตรวจอีกครั้ง';e.focus();return}
+  if(emp.length!==8){er.textContent=`รหัสพนักงานต้องมี 8 หลัก (ตอนนี้ใส่ ${emp.length} หลัก)`;e.focus();return}
   if(!st.value){er.textContent='กรุณาเลือกไซต์';st.focus();return}
   user={emp,site:st.value,at:new Date().toISOString().slice(0,10)};LS.set('mpm-user',user);m.classList.remove('open');
   pend.splice(0).forEach(a=>log(...a));log('register');
