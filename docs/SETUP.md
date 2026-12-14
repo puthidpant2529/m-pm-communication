@@ -25,7 +25,7 @@
 ## 2. OneSignal สำหรับแจ้งเตือน (15 นาที, ฟรี)
 
 1. สมัครที่ onesignal.com (แพ็กเกจ Free)
-2. **New App** → ตั้งชื่อ `M-PM สื่อสาร` → เลือก **Web**
+2. **New App** → ตั้งชื่อ `M-PM Smart` → เลือก **Web**
 3. Integration เลือก **Typical Site**
    - Site URL: `https://puthidpant2529.github.io`
    - Auto Resubscribe: เปิด

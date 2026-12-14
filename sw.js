@@ -1,4 +1,4 @@
-/* M-PM สื่อสารถึงทีม: service worker (ใช้งานออฟไลน์ + รองรับ OneSignal) */
+/* M-PM Smart Communication: service worker (ใช้งานออฟไลน์ + รองรับ OneSignal) */
 try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')}catch(e){}
 const C='mpm-v4';
 const SHELL=['./','index.html','manifest.webmanifest','config.json','content.json','img/gcme-logo-white.png','icons/icon-192.png'];

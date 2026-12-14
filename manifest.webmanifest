@@ -1,6 +1,6 @@
 {
- "name": "M-PM สื่อสารถึงทีม",
- "short_name": "M-PM สื่อสาร",
+ "name": "M-PM Smart Communication",
+ "short_name": "M-PM Smart",
  "description": "ข่าวสาร มาตรการ ความปลอดภัย และแบบสำรวจ สำหรับทีม M-PM",
  "id": "./",
  "start_url": "./?src=app",

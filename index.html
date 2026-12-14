@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>M-PM สื่อสารถึงทีม</title>
+<title>M-PM Smart Communication</title>
 <meta name="theme-color" content="#0B5CAB">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="ข่าวสาร มาตรการ ความปลอดภัย และแบบสำรวจ สำหรับทีม M-PM">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="M-PM สื่อสาร">
+<meta name="apple-mobile-web-app-title" content="M-PM Smart">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap">
@@ -98,7 +98,7 @@ main{max-width:1180px;margin:auto;padding:22px 20px 120px}
 @media(min-width:860px){.top .in{padding:12px 24px}.brand img{height:38px}.brand{font-size:20px}.top .menu{display:flex}.top #callTop{display:inline-flex}.bottom{display:none}main{padding:36px 24px 56px}}
 </style>
 <header class="top"><div class="in">
-<a class="brand p" href="#home"><img src="img/gcme-logo-white.png" alt="GCME"><span>M-PM สื่อสารถึงทีม</span></a>
+<a class="brand p" href="#home"><img src="img/gcme-logo-white.png" alt="GCME"><span>M-PM Smart Communication</span></a>
 <nav class="menu" id="menu"></nav>
 
 </div></header>
@@ -288,8 +288,8 @@ if(standalone&&!LS.get('mpm-inst',0)){LS.set('mpm-inst',1);setTimeout(()=>log('i
 const extURL=()=>{const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');return u.href};
 function howTo(kind){
  const box=document.getElementById('howBox');
- box.innerHTML=kind==='ios'?`<h2 id="howT">ติดตั้งแอปบน iPhone</h2><p>ใช้ Safari เปิดหน้านี้ แล้วทำตามนี้</p><ol><li>กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น)<br><small>ไม่เห็นปุ่มแชร์? กด <b>≡</b> หรือ <b>⋯</b> ข้างช่องชื่อเว็บก่อน แล้วจะเจอ <b>แชร์</b></small></li><li>เลื่อนลง กด <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>ถ้ามีสวิตช์ <b>เปิดเป็นเว็บแอป</b> ให้เปิดไว้ แล้วกด <b>เพิ่ม</b></li><li>เปิดแอป <b>M-PM สื่อสาร</b> จากหน้าจอโฮม</li></ol><div class="row"><button class="p1" id="howX">เข้าใจแล้ว</button></div>`
- :`<h2 id="howT">ติดตั้งแอปบน Android</h2><p>ใช้ Chrome เปิดหน้านี้ แล้วทำตามนี้</p><ol><li>กดปุ่ม <b>⋮</b> มุมขวาบน</li><li>กด <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>กด <b>ติดตั้ง</b></li><li>เปิดแอป <b>M-PM สื่อสาร</b> จากหน้าจอหลัก</li></ol><div class="row"><button class="p1" id="howX">เข้าใจแล้ว</button></div>`;
+ box.innerHTML=kind==='ios'?`<h2 id="howT">ติดตั้งแอปบน iPhone</h2><p>ใช้ Safari เปิดหน้านี้ แล้วทำตามนี้</p><ol><li>กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น)<br><small>ไม่เห็นปุ่มแชร์? กด <b>≡</b> หรือ <b>⋯</b> ข้างช่องชื่อเว็บก่อน แล้วจะเจอ <b>แชร์</b></small></li><li>เลื่อนลง กด <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>ถ้ามีสวิตช์ <b>เปิดเป็นเว็บแอป</b> ให้เปิดไว้ แล้วกด <b>เพิ่ม</b></li><li>เปิดแอป <b>M-PM Smart</b> จากหน้าจอโฮม</li></ol><div class="row"><button class="p1" id="howX">เข้าใจแล้ว</button></div>`
+ :`<h2 id="howT">ติดตั้งแอปบน Android</h2><p>ใช้ Chrome เปิดหน้านี้ แล้วทำตามนี้</p><ol><li>กดปุ่ม <b>⋮</b> มุมขวาบน</li><li>กด <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>กด <b>ติดตั้ง</b></li><li>เปิดแอป <b>M-PM Smart</b> จากหน้าจอหลัก</li></ol><div class="row"><button class="p1" id="howX">เข้าใจแล้ว</button></div>`;
  const m=document.getElementById('howto');m.classList.add('open');const x=document.getElementById('howX');x.onclick=()=>m.classList.remove('open');x.focus();
 }
 document.getElementById('howto').addEventListener('click',e=>{if(e.target.id==='howto')e.currentTarget.classList.remove('open')});
