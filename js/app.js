@@ -20,6 +20,7 @@ app.addEventListener('click',e=>{
  const t=e.target.closest('[data-cat]');if(t){filter=t.dataset.cat;query='';location.hash='all';return}
  const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===f));drawList()}
 });
+app.addEventListener('change',e=>{if(e.target.id==='secSel'){try{localStorage.setItem('mpm-sec',e.target.value)}catch(x){}const s=e.target.closest('.help');if(s){s.outerHTML=helpHTML();const n=document.getElementById('secSel');if(n)n.focus()}}});
 const sheet=document.getElementById('sheet');
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('open')});
 addEventListener('keydown',e=>{if(e.key!=='Tab')return;const d=document.querySelector('.modal.open,.zoom.open,.sheet.open');if(!d)return;const f=[...d.querySelectorAll('button,a[href],input,select')].filter(x=>x.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}});

@@ -1,6 +1,14 @@
 /* ui-story.js — หน้าอ่านเรื่อง กล่องสอบถาม ปุ่มไม่เข้าใจ ขยายภาพ */
+/* การ์ด "ไม่เข้าใจเรื่องไหน?" หน้าแรก: เลือกส่วนงาน แล้วส่งอีเมลถามผู้จัดการส่วน (รายชื่ออยู่ใน config.json → contacts) */
+function helpHTML(){
+ const L=(CFG.contacts||[]).filter(c=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(c.email||''));let sel='';try{sel=localStorage.getItem('mpm-sec')||''}catch(e){}
+ const c=L.find(x=>x.code===sel);
+ const body=`เรื่องที่ไม่เข้าใจ: \nคำถาม: \n\nจาก: รหัสพนักงาน ${(user&&user.emp)||''} ไซต์ ${(user&&user.site)||''}`;
+ return `<section class="contacts help" aria-label="ไม่เข้าใจ"><div class="h p">${ic('help')}ไม่เข้าใจเรื่องไหน?</div><p class="hp">ถามหัวหน้างานได้เลย หรือเปิดเรื่องนั้นแล้วกด <b>“ไม่เข้าใจเรื่องนี้”</b></p>
+ ${L.length?`<label class="hp" for="secSel">หรือส่งอีเมลถามผู้จัดการส่วน</label><select id="secSel" class="secsel"><option value="">เลือกส่วนงานของคุณ</option>${L.map(x=>`<option value="${esc(x.code)}"${x.code===sel?' selected':''}>${esc(x.section)}</option>`).join('')}</select>
+ ${c?`<a class="askb" data-ask="email-${esc(c.code)}" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('สอบถามจากแอป M-PM Smart Communication')}&body=${encodeURIComponent(body)}">${ic('mail')}<span>ส่งอีเมลถาม ${esc(c.name)}<small>${esc(c.email)}</small></span></a>`:''}`:''}</section>`}
 function contactsHTML(i){
- if(!i)return `<section class="contacts help" aria-label="ไม่เข้าใจ"><div class="h p">${ic('phone')}ไม่เข้าใจเรื่องไหน?</div><p class="hp">ถามหัวหน้างานได้เลย หรือเปิดเรื่องนั้นแล้วกด <b>“ไม่เข้าใจเรื่องนี้”</b></p></section>`;
+ if(!i)return helpHTML();
  const a=i.ask||{},em=/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(a.email||'')?a.email:'',tel=(a.tel||'').replace(/[^\d+]/g,'');
  const who=a.unit?`ผู้รับผิดชอบเรื่องนี้: <b>${esc(a.unit)}</b>`:'';
  const body=`เรื่อง: ${i.title}\nคำถาม: \n\nจาก: รหัสพนักงาน ${(user&&user.emp)||''} ไซต์ ${(user&&user.site)||''}`;

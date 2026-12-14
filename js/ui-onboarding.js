@@ -29,7 +29,7 @@ function privacy(){
  <li><b>ขอดู แก้ไข หรือลบข้อมูล</b> แจ้งหัวหน้างานหรือผู้จัดการส่วน M-PM-PM</li></ol>
  <div class="row"><button class="p1" id="howX">เข้าใจแล้ว</button><button class="p2" id="wipe">ลบข้อมูลในเครื่องนี้</button></div>`;
  const m=document.getElementById('howto');m.classList.add('open');document.getElementById('howX').onclick=()=>m.classList.remove('open');document.getElementById('howX').focus();
- document.getElementById('wipe').onclick=()=>{['mpm-user','mpm-read','mpm-seen','mpm-confused','mpm-dev','mpm-hide','mpm-inst'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.replace(location.pathname)};
+ document.getElementById('wipe').onclick=()=>{['mpm-user','mpm-read','mpm-seen','mpm-confused','mpm-dev','mpm-hide','mpm-inst','mpm-sec'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.replace(location.pathname)};
 }
 document.addEventListener('click',e=>{const a=e.target.closest('.pdpa');if(a){e.preventDefault();privacy()}});
 function foot(){
