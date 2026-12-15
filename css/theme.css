@@ -6,8 +6,8 @@
    COLOUR and TYPE: GCME blue header band, sky-blue page, white cards, safety orange for urgent only; five category hues. Prompt headings, Sarabun body.
    LAYOUT: one column on phones with bottom menu; on PC a top menu, 3-up first row, 4 tiles, 3 latest. */
 :root{color-scheme:light; /* บังคับโทนสว่างเสมอ ไม่เปลี่ยนตามโหมดมืดของมือถือ (ตัดสินใจ 15 ธ.ค.) */
---bg:light-dark(#EAF4FC,#0B1B33);--card:light-dark(#FFFFFF,#12284A);--ink:light-dark(#0E2A4D,#EEF4FB);--muted:light-dark(#4A5D75,#B5C6DB);--line:light-dark(#D3E3F3,#23406A);--brand:light-dark(#0B5CAB,#0A3F7A);
---pri:light-dark(#0B5CAB,#7DB8F0);--pri-ink:light-dark(#FFFFFF,#0B1B33);--soft:light-dark(#F1F7FD,#1A355C);--urg:#E07A1F;--urg-ink:#14213D;--link:light-dark(#0B5CAB,#8DC2F5)}
+--bg:#EAF4FC;--card:#FFFFFF;--ink:#0E2A4D;--muted:#4A5D75;--line:#D3E3F3;--brand:#0B5CAB;
+--pri:#0B5CAB;--pri-ink:#FFFFFF;--soft:#F1F7FD;--urg:#E07A1F;--urg-ink:#14213D;--link:#0B5CAB}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(180deg,#DCEEFD 0,#EAF4FC 420px,#F4F9FE 100%) fixed #EAF4FC;color:var(--ink);font:17px/1.55 'Sarabun',Tahoma,sans-serif;overflow-x:clip}
@@ -15,6 +15,6 @@ h1,h2,h3,.p{font-family:'Prompt',Tahoma,sans-serif;font-weight:600;margin:0;line
 button,a.btn{font:600 17px/1.2 'Prompt',Tahoma,sans-serif;min-height:48px;border-radius:14px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 22px;text-decoration:none;color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--urg);outline-offset:2px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.c-policy{--c:light-dark(#2F6FB3,#8DB8EA);--t:light-dark(#E3EDF8,#1D3352)}.c-measure{--c:light-dark(#1F7A7A,#7CCFC6);--t:light-dark(#DDF0EE,#163A3A)}
-.c-survey{--c:light-dark(#6B4FBB,#B9A6F0);--t:light-dark(#ECE7F8,#2C2450)}.c-safety{--c:light-dark(#C25E10,#F2A65A);--t:light-dark(#FCEBDC,#43260F)}.c-event{--c:light-dark(#B0306F,#F08CC0);--t:light-dark(#FBE7F1,#3D1A2E)}
+.c-policy{--c:#2F6FB3;--t:#E3EDF8}.c-measure{--c:#1F7A7A;--t:#DDF0EE}
+.c-survey{--c:#6B4FBB;--t:#ECE7F8}.c-safety{--c:#C25E10;--t:#FCEBDC}.c-event{--c:#B0306F;--t:#FBE7F1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
