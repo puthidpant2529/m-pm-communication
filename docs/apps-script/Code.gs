@@ -130,4 +130,4 @@ function clip_(x, n) { return String(x || '').slice(0, n); }
 function cell_(x, n) { const s = clip_(x, n); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 
 /* ทดสอบในหน้า Apps Script: เลือก testWho แล้วกด Run */
-function testWho() { Logger.log(JSON.stringify(who_('26003894'))); }
+function testWho() { Logger.log(JSON.stringify(who_('ใส่รหัสพนักงานที่จะทดสอบ'))); }
