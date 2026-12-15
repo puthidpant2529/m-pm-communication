@@ -1,6 +1,6 @@
 /* M-PM Smart Communication: service worker (ใช้งานออฟไลน์ + รองรับ OneSignal) */
 try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')}catch(e){}
-const C='mpm-v10';
+const C='mpm-v11';
 const SHELL=['./','index.html','manifest.webmanifest','config.json','content.json','img/gcme-logo-white.png','img/bg-scenes.svg','icons/icon-192.png',
  'css/theme.css','css/dialogs.css','css/layout.css','css/home.css','css/cards.css','css/story.css',
  'js/core.js','js/log.js','js/install.js','js/ui-onboarding.js','js/ui-home.js','js/ui-story.js','js/app.js'];

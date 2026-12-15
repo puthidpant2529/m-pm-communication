@@ -37,3 +37,12 @@ a.dial[aria-disabled=true]{opacity:.35;pointer-events:none}
 .secsel{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 17px 'Sarabun',sans-serif;padding:10px 14px}
 .help label.hp{margin-top:4px;color:var(--ink);font-weight:600}
 .help .askb{flex:none}
+
+/* กล่องพิมพ์คำถาม */
+.qbox{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.qbox label.hp{color:var(--ink);font-weight:600;margin:0}
+.qtext{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:400 17px/1.5 'Sarabun',sans-serif;padding:10px 14px}
+.qtext:focus{outline:3px solid #9DC3EC;border-color:var(--pri)}
+.qsend{align-self:flex-start;min-height:48px;padding:10px 26px;border-radius:14px;border:0;background:var(--pri);color:#fff;font:600 17px 'Prompt',sans-serif;cursor:pointer}
+.qsend:disabled{opacity:.6}
+.qmsg{margin:0;font:500 15px 'Sarabun',sans-serif;color:var(--muted);min-height:1em}.qmsg.ok{color:#1F7A4D}.qmsg.no{color:#B4471A}

@@ -25,7 +25,19 @@ const FS=[['ใหญ่',1],['กลาง',.88],['เล็ก',.78]];
 function applyFs(k){const f=FS[k]||FS[0];app.style.zoom=f[1]===1?'':f[1];document.getElementById('foot').style.zoom=app.style.zoom;document.getElementById('fszL').textContent=f[0]}
 let fsK=0;try{fsK=+localStorage.getItem('mpm-fs')||0}catch(e){}applyFs(fsK);
 document.getElementById('fsz').onclick=()=>{fsK=(fsK+1)%FS.length;try{localStorage.setItem('mpm-fs',fsK)}catch(e){}applyFs(fsK)};
-app.addEventListener('change',e=>{if(e.target.id==='secSel'){try{localStorage.setItem('mpm-sec',e.target.value)}catch(x){}const s=e.target.closest('.help');if(s){s.outerHTML=helpHTML();const n=document.getElementById('secSel');if(n)n.focus()}}});
+/* ส่งคำถาม */
+document.addEventListener('submit',async e=>{
+ const f=e.target.closest('.qbox');if(!f)return;e.preventDefault();
+ const t=f.querySelector('textarea'),msg=f.querySelector('.qmsg'),b=f.querySelector('button'),text=t.value.trim();
+ if(text.length<3){msg.className='qmsg no';msg.textContent='พิมพ์คำถามก่อนกดส่ง';t.focus();return}
+ if(!(user&&user.emp)){onboard();return}
+ b.disabled=true;msg.className='qmsg';msg.textContent='กำลังส่ง…';
+ const item=f.dataset.item||'';log('question',item);
+ const ok=await sendQ({a:'q',emp:user.emp,site:user.site,item,title:f.dataset.title||'',text,src:SRC,device:device+(standalone?'-app':''),at:stamp()});
+ t.value='';b.disabled=false;msg.className='qmsg ok';
+ msg.textContent=ok?'ส่งคำถามแล้ว ✓ ทีมจะตอบกลับผ่านหัวหน้างาน':'บันทึกคำถามไว้แล้ว ✓ จะส่งให้เองเมื่อมีอินเทอร์เน็ต';
+});
+addEventListener('online',()=>flushQQ());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flushQQ()});
 const sheet=document.getElementById('sheet');
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('open')});
 addEventListener('keydown',e=>{if(e.key!=='Tab')return;const d=document.querySelector('.modal.open,.zoom.open,.sheet.open');if(!d)return;const f=[...d.querySelectorAll('button,a[href],input,select')].filter(x=>x.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}});
@@ -42,6 +54,7 @@ async function boot(){
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  initPush();
  if('caches' in window)caches.open('mpm-img').then(c=>Promise.all(ITEMS.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||c.add(x.img).catch(()=>{}))))).catch(()=>{});
- if(!(user&&user.emp))setTimeout(()=>onboard(),400);
+ if(!(user&&user.emp))setTimeout(()=>onboard(),400);else fillWho();
+ flushQQ();
 }
 boot();

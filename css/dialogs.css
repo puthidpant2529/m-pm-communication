@@ -43,3 +43,6 @@
 @media(max-width:859px){.foot{padding-bottom:110px}}
 @container (max-width:21em){.pcard .pt{flex-basis:calc(100% - 58px)}.pcard .pb{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between}.pcard .go{flex:1}.pcard .no{flex:none;padding:0 8px}}
 .thumb .offimg{display:none}.thumb.noimg img,.thumb.noimg .zoomhint{display:none}.thumb.noimg .offimg{display:block;padding:28px 18px;font-size:17px;line-height:1.5;text-align:center;opacity:.8}
+
+/* ชื่อที่ตรวจเจอตอนใส่รหัสพนักงาน */
+.mbox .who{margin:6px 0 0;font:600 17px 'Sarabun',sans-serif;min-height:1em;color:var(--muted)}.mbox .who.ok{color:#1F7A4D}.mbox .who.no{color:#B4471A;font-weight:500;font-size:15px}

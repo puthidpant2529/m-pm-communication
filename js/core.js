@@ -36,4 +36,17 @@ function when(i){
 const whenHTML=i=>{const w=when(i);return w?`<span class="when${w.hot?' hot':''}">${w.t}</span>`:''};
 const dLong=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
 let prevView='home',lastList='all';
+/* ตัวกลาง (Google Apps Script ในไฟล์รายชื่อส่วนตัวของผู้ดูแล — docs/apps-script/Code.gs)
+   ถามชื่อจากรหัสพนักงาน และรับคำถาม · รายชื่อพนักงานไม่ได้อยู่ในแอป */
+const apiOn=()=>!!(CFG&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CFG.api||''));
+async function apiWho(emp){
+ if(!apiOn()||navigator.onLine===false)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+ try{const r=await fetch(CFG.api+'?a=who&emp='+encodeURIComponent(emp),{signal:c.signal});const j=await r.json();return j&&j.ok?j:null}catch(e){return null}finally{clearTimeout(t)}}
+/* คำถามที่ยังส่งไม่ได้ (ไม่มีเน็ต / ตัวกลางยังไม่เปิด) เก็บไว้ในเครื่อง แล้วส่งให้เองภายหลัง */
+const QQ='mpm-qq';
+async function flushQQ(){
+ if(!apiOn()||navigator.onLine===false)return false;let q=LS.get(QQ,[]);
+ while(q.length){try{const r=await fetch(CFG.api,{method:'POST',body:JSON.stringify(q[0])});const j=await r.json();if(!j.ok&&j.err!=='bad')return false}catch(e){return false}q.shift();LS.set(QQ,q)}
+ return true}
+async function sendQ(p){const q=LS.get(QQ,[]);q.push(p);LS.set(QQ,q.slice(-50));return flushQQ()}
 const app=document.getElementById('app');

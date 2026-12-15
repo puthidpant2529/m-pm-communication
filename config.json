@@ -21,30 +21,5 @@
   }
  },
  "onesignalAppId": "",
- "contacts": [
-  {
-   "code": "OM1",
-   "section": "Operation and Maintenance 1",
-   "name": "คุณอารยา แข็งแรง",
-   "email": "araya.kh@pttgcgroup.com"
-  },
-  {
-   "code": "OM2",
-   "section": "Operation and Maintenance 2",
-   "name": "คุณสุรฤกษ์ มีอุดมพงศ์",
-   "email": "surarerk.m@pttgcgroup.com"
-  },
-  {
-   "code": "OM3",
-   "section": "Operation and Maintenance 3",
-   "name": "คุณภูธิชย์ พันธเสน",
-   "email": "puthid.p@pttgcgroup.com"
-  },
-  {
-   "code": "OM4",
-   "section": "Operation and Maintenance 4",
-   "name": "คุณอวิรุทธิ์ จงรักษ์",
-   "email": "awiroot.jo@pttgcgroup.com"
-  }
- ]
+ "api": ""
 }

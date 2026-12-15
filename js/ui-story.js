@@ -1,12 +1,12 @@
 /* ui-story.js — หน้าอ่านเรื่อง กล่องสอบถาม ปุ่มไม่เข้าใจ ขยายภาพ */
-/* การ์ด "ไม่เข้าใจเรื่องไหน?" หน้าแรก: เลือกส่วนงาน แล้วส่งอีเมลถามผู้จัดการส่วน (รายชื่ออยู่ใน config.json → contacts) */
-function helpHTML(){
- const L=(CFG.contacts||[]).filter(c=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(c.email||''));let sel='';try{sel=localStorage.getItem('mpm-sec')||''}catch(e){}
- const c=L.find(x=>x.code===sel);
- const body=`เรื่องที่ไม่เข้าใจ: \nคำถาม: \n\nจาก: รหัสพนักงาน ${(user&&user.emp)||''} ไซต์ ${(user&&user.site)||''}`;
- return `<section class="contacts help" aria-label="ไม่เข้าใจ"><div class="h p">${ic('help')}ไม่เข้าใจเรื่องไหน?</div><p class="hp">ถามหัวหน้างานได้เลย หรือเปิดเรื่องนั้นแล้วกด <b>“ไม่เข้าใจเรื่องนี้”</b></p>
- ${L.length?`<label class="hp" for="secSel">หรือส่งอีเมลถามผู้จัดการส่วน</label><select id="secSel" class="secsel"><option value="">เลือกส่วนงานของคุณ</option>${L.map(x=>`<option value="${esc(x.code)}"${x.code===sel?' selected':''}>${esc(x.section)}</option>`).join('')}</select>
- ${c?`<a class="askb" data-ask="email-${esc(c.code)}" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('สอบถามจากแอป M-PM Smart Communication')}&body=${encodeURIComponent(body)}">${ic('mail')}<span>ส่งอีเมลถาม ${esc(c.name)}<small>${esc(c.email)}</small></span></a>`:''}`:''}</section>`}
+/* กล่องพิมพ์คำถาม: กดส่งแล้วบันทึก log และส่งเข้าแท็บ "คำถาม" ของตัวกลาง (อนาคต: ส่งอีเมลถึง SM ที่สังกัดอัตโนมัติ) */
+let qn=0;
+function qboxHTML(i){const n=++qn;return `<form class="qbox" data-item="${i?esc(i.id):''}" data-title="${i?esc(i.title):''}">
+ <label class="hp" for="qt${n}">${i?'พิมพ์คำถามเรื่องนี้':'พิมพ์คำถามส่งถึงทีม'}</label>
+ <textarea id="qt${n}" class="qtext" maxlength="500" rows="3" placeholder="${i?'เช่น ต้องทำอะไร ภายในวันไหน':'เช่น อยากรู้เรื่องวันลา'}"></textarea>
+ <button type="submit" class="qsend">ส่งคำถาม</button><p class="qmsg" role="status" aria-live="polite"></p></form>`}
+/* การ์ด "ไม่เข้าใจเรื่องไหน?" หน้าแรก */
+function helpHTML(){return `<section class="contacts help" aria-label="ไม่เข้าใจ"><div class="h p">${ic('help')}ไม่เข้าใจเรื่องไหน?</div><p class="hp">ถามหัวหน้างานได้เลย หรือพิมพ์คำถามด้านล่าง แล้วกดส่ง</p>${qboxHTML()}</section>`}
 function contactsHTML(i){
  if(!i)return helpHTML();
  const a=i.ask||{},em=/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(a.email||'')?a.email:'',tel=(a.tel||'').replace(/[^\d+]/g,'');
@@ -17,7 +17,7 @@ function contactsHTML(i){
  const conf=confused.has(i.id);
  return `<section class="contacts ask" aria-label="สอบถามเรื่องนี้"><div class="h p">${ic('help')}สอบถามเรื่องนี้</div>
  ${who?`<p class="hp">${who}</p>`:''}${mail||call?`<div class="askrow">${mail}${call}</div>`:`<p class="hp">ถามหัวหน้างานได้เลย</p>`}
- <button class="confb ${conf?'done':''}" id="confused" ${conf?'disabled':''}>${conf?ic('check')+'บันทึกแล้ว ทีมจะอธิบายเพิ่มให้':'ไม่เข้าใจเรื่องนี้'}</button></section>`;
+ <button class="confb ${conf?'done':''}" id="confused" ${conf?'disabled':''}>${conf?ic('check')+'บันทึกแล้ว ทีมจะอธิบายเพิ่มให้':'ไม่เข้าใจเรื่องนี้'}</button>${qboxHTML(i)}</section>`;
 }
 /* ตารางในเรื่อง เช่น วันหยุด: rows = [{d:'YYYY-MM-DD', t:'ชื่อวัน'}] · วันที่ผ่านไปแล้วจะจางลง และไฮไลต์วันถัดไป */
 function rowsHTML(i){

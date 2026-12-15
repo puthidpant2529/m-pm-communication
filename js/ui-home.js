@@ -10,7 +10,7 @@ function home(){
  const hi=byDate.find(i=>i.rows&&i.rows.some(r=>r.d)),hn=hi&&hi.rows.find(r=>r.d&&r.d>=td);
  const hol=hn?`<a class="nexthol" href="#item-${hi.id}">${ic('event')}<span><small>วันหยุดถัดไป</small><b>${dLong(hn.d)} ${hn.d.slice(0,4)==td.slice(0,4)?'':Number(hn.d.slice(0,4))+543} · ${esc(hn.t)}</b></span><span class="when">${daysTo(hn.d)===0?'วันนี้':`อีก ${daysTo(hn.d)} วัน`}</span></a>`:'';
  const badge=k=>{const c=byDate.filter(i=>i.cat===k&&!(k==='survey'?read:seen).has(i.id)).length;return k==='survey'&&c?'ต้องตอบ':c?`ใหม่ ${c}`:''};
- app.innerHTML=`<div class="hello"><h1>สวัสดีครับ</h1><p>${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}</p><p class="note">เวอร์ชันทดลอง</p></div>
+ app.innerHTML=`<div class="hello"><h1>สวัสดีครับ${user&&user.name?` คุณ${esc(user.name)}`:''}</h1><p>${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}</p><p class="note">เวอร์ชันทดลอง</p></div>
  <div class="promo" id="promo" style="display:none"></div>
  <div class="r1">${urg}
  <button class="new" id="readNew">${n?`${ic('book')}<span>อ่านเรื่องใหม่ ${n} เรื่อง<small>เรียงจากเรื่องล่าสุด</small></span>`:`${ic('check')}<span>อ่านครบทุกเรื่องแล้ว<small>ขอบคุณครับ</small></span>`}</button>
