@@ -12,3 +12,7 @@
 main{max-width:1180px;margin:auto;padding:22px 20px 120px}
 .note{font-size:14px;color:var(--muted);margin:4px 0 0}
 @media(min-width:860px){.top .in{padding:12px 24px}.brand img{height:38px}.brand{font-size:20px}.top .menu{display:flex}.top #callTop{display:inline-flex}.bottom{display:none}main{padding:36px 24px 56px}}
+
+/* ปุ่มขนาดตัวอักษรบนแถบหัว */
+.fsz{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:500 14px 'Prompt',sans-serif;cursor:pointer;flex:none}
+.fsz b{font:600 17px 'Prompt',sans-serif}

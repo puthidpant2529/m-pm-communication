@@ -20,6 +20,11 @@ app.addEventListener('click',e=>{
  const t=e.target.closest('[data-cat]');if(t){filter=t.dataset.cat;query='';location.hash='all';return}
  const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===f));drawList()}
 });
+/* ขนาดตัวอักษร: ใหญ่ (ค่าเริ่มต้น ออกแบบให้ช่าง) · กลาง · เล็ก — จำไว้ในเครื่อง */
+const FS=[['ใหญ่',1],['กลาง',.88],['เล็ก',.78]];
+function applyFs(k){const f=FS[k]||FS[0];app.style.zoom=f[1]===1?'':f[1];document.getElementById('foot').style.zoom=app.style.zoom;document.getElementById('fszL').textContent=f[0]}
+let fsK=0;try{fsK=+localStorage.getItem('mpm-fs')||0}catch(e){}applyFs(fsK);
+document.getElementById('fsz').onclick=()=>{fsK=(fsK+1)%FS.length;try{localStorage.setItem('mpm-fs',fsK)}catch(e){}applyFs(fsK)};
 app.addEventListener('change',e=>{if(e.target.id==='secSel'){try{localStorage.setItem('mpm-sec',e.target.value)}catch(x){}const s=e.target.closest('.help');if(s){s.outerHTML=helpHTML();const n=document.getElementById('secSel');if(n)n.focus()}}});
 const sheet=document.getElementById('sheet');
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('open')});
