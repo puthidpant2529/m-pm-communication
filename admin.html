@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ส่งประกาศ (Admin) · M-PM Smart Communication</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#0B5CAB">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* หน้าส่งประกาศสำหรับ Admin: ส่งแล้ว "ยังไม่ขึ้นแอป" จนกว่าผู้ดูแลจะติ๊กอนุมัติในชีต */
+:root{color-scheme:light;--bg:#EAF4FC;--ink:#0E2A4D;--muted:#4A5D75;--line:#D3E3F3;--brand:#0B5CAB;--urg:#E07A1F;--ok:#1F7A4D;--bad:#B42318}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Sarabun',Tahoma,sans-serif}
+h1,h2,.p{font-family:'Prompt',Tahoma,sans-serif;font-weight:600;margin:0;line-height:1.25}
+header{background:var(--brand);color:#fff;padding:18px 20px}
+header h1{font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:15px}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:18px}
+@media(min-width:900px){main{grid-template-columns:1fr 380px;align-items:start}.pv{position:sticky;top:16px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:18px;margin-bottom:12px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=password],input[type=date],textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:inherit}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid #9CC6EE;border-color:var(--brand)}
+.cnt{float:right;font-weight:400;color:var(--muted);font-size:14px}.cnt.over{color:var(--bad);font-weight:600}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats label{margin:0;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.cats input{accent-color:var(--brand)}.cats label:has(input:checked){border-color:var(--brand);background:#E3EDF8}
+.row{display:grid;gap:12px}@media(min-width:560px){.row{grid-template-columns:repeat(3,1fr)}}
+.row label{margin-top:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0 0;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--brand);flex:none}
+.chk small{display:block;font-weight:400;color:var(--muted)}
+.pdpa{border:2px solid var(--urg);background:#FFF6EC;border-radius:12px;padding:12px;margin-top:16px}
+button{font:600 18px 'Prompt',Tahoma,sans-serif;min-height:52px;border:0;border-radius:14px;background:var(--brand);color:#fff;width:100%;margin-top:18px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.msg{margin-top:12px;padding:12px;border-radius:12px;display:none}.msg.ok{display:block;background:#E5F4EC;color:var(--ok)}.msg.bad{display:block;background:#FDECEA;color:var(--bad)}
+.hint{color:var(--muted);font-size:15px;margin:4px 0 0}
+.pv .ph{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#F1F7FD;min-height:120px;object-fit:contain}
+.pv .tag{display:inline-block;font:600 13px 'Prompt',Tahoma,sans-serif;background:#E3EDF8;color:var(--brand);border-radius:999px;padding:3px 10px;margin:12px 0 6px}
+.pv .urg{background:var(--urg);color:#14213D}
+.pv h3{font:600 19px/1.3 'Prompt',Tahoma,sans-serif;margin:0 0 8px}
+.pv .key{background:#FFF6EC;border-left:4px solid var(--urg);padding:8px 10px;border-radius:8px;margin:8px 0;font-weight:600}
+.pv .meta{color:var(--muted);font-size:14px}
+.steps{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>ส่งประกาศใหม่ (Admin)</h1><p>M-PM Smart Communication · ส่งแล้วจะขึ้นแอปหลังผู้ดูแลอนุมัติ</p></header>
+<main>
+<form id="f" class="card" novalidate>
+ <h2>1. ผู้ส่ง</h2>
+ <label for="pin">รหัสผ่าน Admin</label>
+ <input id="pin" type="password" autocomplete="current-password" inputmode="numeric" required>
+ <label class="chk"><input id="rem" type="checkbox"><span>จำรหัสผ่านไว้ในเครื่องนี้<small>ติ๊กเฉพาะเครื่องส่วนตัวของ Admin</small></span></label>
+ <label for="by">ชื่อผู้ส่ง <small>(ให้ผู้ดูแลรู้ว่าใครส่ง)</small></label>
+ <input id="by" type="text" maxlength="60" autocomplete="name">
+
+ <h2 style="margin-top:26px">2. ประกาศ</h2>
+ <label>หมวด</label>
+ <div class="cats" id="cats">
+  <label><input type="radio" name="cat" value="policy">นโยบาย</label>
+  <label><input type="radio" name="cat" value="measure">มาตรการ</label>
+  <label><input type="radio" name="cat" value="survey">แบบสำรวจ</label>
+  <label><input type="radio" name="cat" value="safety">ความปลอดภัย</label>
+  <label><input type="radio" name="cat" value="event">ข่าว/กิจกรรม</label>
+ </div>
+ <label for="title">หัวข้อ <span class="cnt" data-for="title" data-max="80"></span></label>
+ <input id="title" type="text" maxlength="100" placeholder="เช่น 31 ธ.ค. ปิดระบบ SAP ช่วงบ่าย">
+ <p class="hint">ขึ้นต้นด้วยวันที่ถ้ามี ช่างจะเห็นทันทีว่าเกี่ยวกับวันไหน</p>
+ <label for="key">ต้องรู้ (1 บรรทัด) <span class="cnt" data-for="key" data-max="60"></span></label>
+ <input id="key" type="text" maxlength="100" placeholder="เช่น พุธ 31 ธ.ค. หลัง 13:00 เบิกของผ่าน SAP ไม่ได้">
+ <label for="summary">สรุป 1 ย่อหน้า <small>(ภาษาง่าย ไม่เกิน 3–4 บรรทัดบนมือถือ)</small> <span class="cnt" data-for="summary" data-max="350"></span></label>
+ <textarea id="summary" maxlength="700"></textarea>
+ <label class="chk"><input id="urgent" type="checkbox"><span>ด่วน<small>ขึ้นการ์ดสีส้มบนสุดของหน้าแรก จนถึงวันจัดงาน/วันครบกำหนด</small></span></label>
+
+ <h2 style="margin-top:26px">3. วันที่</h2>
+ <div class="row">
+  <div><label for="on">วันจัดงาน <small>(ถ้ามี)</small></label><input id="on" type="date"></div>
+  <div><label for="due">ต้องทำภายใน <small>(ถ้ามี)</small></label><input id="due" type="date"></div>
+  <div><label for="expires">หมดอายุ (ซ่อนจากแอป)</label><input id="expires" type="date" required></div>
+ </div>
+ <p class="hint">วันจัดงาน/ต้องทำภายใน จะขึ้นป้ายนับถอยหลังในแอป · หลังวันหมดอายุ ประกาศจะหายเอง</p>
+
+ <h2 style="margin-top:26px">4. รายละเอียดเพิ่ม <small style="font:400 15px Sarabun">(ไม่บังคับ)</small></h2>
+ <label for="source">ที่มา</label>
+ <input id="source" type="text" maxlength="120" placeholder="เช่น ประกาศบริษัทฯ ที่ 017/2569">
+ <label for="unit">หน่วยงานที่ถามได้</label>
+ <input id="unit" type="text" maxlength="80" placeholder="เช่น ส่วนทรัพยากรบุคคล">
+ <label for="keys">คำค้นเพิ่ม <small>(คำที่ช่างอาจพิมพ์หา คั่นด้วยเว้นวรรค)</small></label>
+ <input id="keys" type="text" maxlength="120" placeholder="เช่น โอที ค่าแรง">
+
+ <h2 style="margin-top:26px">5. รูปประกาศ</h2>
+ <input id="img" type="file" accept="image/*">
+ <p class="hint">ภาพ Infographic หรือภาพถ่ายประกาศ (ไฟล์ใหญ่ได้ ระบบย่อให้เอง)</p>
+ <label class="chk"><input id="doc" type="checkbox"><span>เป็นเอกสารตัวหนังสือ<small>ตอนช่างกดดูภาพ จะซูมให้ 200% อ่านง่ายขึ้น</small></span></label>
+
+ <div class="pdpa"><label class="chk" style="margin:0"><input id="pdpa" type="checkbox"><span>ปิดทับข้อมูลส่วนบุคคลในรูปแล้ว
+  <small>ชื่อ เบอร์มือถือ อีเมลส่วนตัว ลายเซ็น และชื่อในภาพหน้าจอระบบ (เหลือได้: ชื่อส่วนงาน อีเมล/เบอร์กลาง ตำแหน่ง)</small></span></label></div>
+
+ <button id="send" type="submit">ส่งให้ผู้ดูแลอนุมัติ</button>
+ <div id="msg" class="msg" role="status" aria-live="polite"></div>
+</form>
+
+<aside class="card pv" aria-label="ตัวอย่าง">
+ <h2>ตัวอย่างในแอป</h2>
+ <img id="pvImg" class="ph" alt="" hidden>
+ <span id="pvTag" class="tag">หมวด</span> <span id="pvUrg" class="tag urg" hidden>ด่วน</span>
+ <h3 id="pvTitle">หัวข้อประกาศ</h3>
+ <div id="pvKey" class="key" hidden></div>
+ <p id="pvSum" class="meta">สรุปจะขึ้นตรงนี้</p>
+ <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+ <p class="p" style="font-size:15px;margin-bottom:6px">ส่งแล้วเกิดอะไรขึ้น</p>
+ <ol class="steps"><li>ผู้ดูแลได้อีเมลแจ้ง</li><li>ผู้ดูแลตรวจ แล้วติ๊ก "อนุมัติ" ในชีต</li><li>ขึ้นแอปภายใน 1 นาที</li></ol>
+</aside>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CATN={policy:'นโยบาย',measure:'มาตรการ',survey:'แบบสำรวจ',safety:'ความปลอดภัย',event:'ข่าว/กิจกรรม'};
+let API='',IMG=null;
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+fetch('config.json',{cache:'no-cache'}).then(r=>r.json()).then(c=>{API=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.api||'')?c.api:''}).catch(()=>{});
+$('pin').value=ls.get('mpm-adm-pin');$('rem').checked=!!$('pin').value;$('by').value=ls.get('mpm-adm-by');
+const d14=new Date();d14.setDate(d14.getDate()+14);$('expires').value=iso(d14);$('expires').min=iso(new Date());
+
+function counts(){document.querySelectorAll('.cnt').forEach(c=>{const n=$(c.dataset.for).value.length,m=+c.dataset.max;c.textContent=`${n}/${m}`;c.classList.toggle('over',n>m)})}
+function preview(){
+ const cat=(document.querySelector('[name=cat]:checked')||{}).value;
+ $('pvTag').textContent=cat?CATN[cat]:'หมวด';$('pvUrg').hidden=!$('urgent').checked;
+ $('pvTitle').textContent=$('title').value.trim()||'หัวข้อประกาศ';
+ const k=$('key').value.trim();$('pvKey').hidden=!k;$('pvKey').textContent='ต้องรู้: '+k;
+ $('pvSum').textContent=$('summary').value.trim()||'สรุปจะขึ้นตรงนี้';counts();
+}
+$('f').addEventListener('input',preview);$('f').addEventListener('change',preview);preview();
+
+/* ย่อรูปให้ด้านยาวไม่เกิน 2000px แล้วแปลงเป็น JPEG (รูปจากมือถือมักใหญ่หลาย MB) */
+$('img').addEventListener('change',async()=>{
+ IMG=null;$('pvImg').hidden=true;const f=$('img').files[0];if(!f)return;
+ try{
+  const bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)});
+  const s=Math.min(1,2000/Math.max(bmp.naturalWidth,bmp.naturalHeight)),w=Math.round(bmp.naturalWidth*s),h=Math.round(bmp.naturalHeight*s);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);
+  const url=cv.toDataURL('image/jpeg',.85);IMG={type:'image/jpeg',b64:url.split(',')[1]};$('pvImg').src=url;$('pvImg').hidden=false;
+ }catch(e){say('bad','เปิดรูปนี้ไม่ได้ ลองบันทึกเป็น JPG หรือ PNG แล้วเลือกใหม่')}
+});
+
+function say(k,t){const m=$('msg');m.className='msg '+k;m.textContent=t}
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const cat=(document.querySelector('[name=cat]:checked')||{}).value,v=id=>$(id).value.trim();
+ const miss=[];
+ if(!v('pin'))miss.push('รหัสผ่าน Admin');if(!cat)miss.push('หมวด');if(!v('title'))miss.push('หัวข้อ');
+ if(!v('summary'))miss.push('สรุป');if(!v('expires'))miss.push('วันหมดอายุ');
+ if(miss.length)return say('bad','ยังขาด: '+miss.join(' · '));
+ if(IMG&&!$('pdpa').checked)return say('bad','ตรวจรูปแล้วติ๊ก "ปิดทับข้อมูลส่วนบุคคลในรูปแล้ว" ก่อนส่ง');
+ if(!API)return say('bad','ยังเชื่อมระบบไม่ได้ ลองรีเฟรชหน้านี้');
+ const body={a:'post',pin:v('pin'),by:v('by'),item:{cat,title:v('title'),key:v('key'),summary:v('summary'),urgent:$('urgent').checked,
+  on:v('on'),due:v('due'),expires:v('expires'),source:v('source'),unit:v('unit'),keys:v('keys'),doc:$('doc').checked,pdpa:IMG?$('pdpa').checked:true},img:IMG};
+ $('send').disabled=true;say('ok','กำลังส่ง…');
+ try{
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
+  if(j.ok){ls.set('mpm-adm-pin',$('rem').checked?v('pin'):'');ls.set('mpm-adm-by',v('by'));
+   say('ok',`ส่งแล้ว ✓ (รหัสเรื่อง ${j.id}) รอผู้ดูแลอนุมัติ แล้วจะขึ้นแอปเอง`);
+   ['title','key','summary','on','due','source','unit','keys','img'].forEach(id=>$(id).value='');['urgent','doc','pdpa'].forEach(id=>$(id).checked=false);IMG=null;$('pvImg').hidden=true;preview();scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+  else say('bad',{pin:'รหัสผ่าน Admin ไม่ถูกต้อง',off:'ยังไม่ได้เปิดใช้การส่งประกาศ ติดต่อผู้ดูแล',busy:'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',big:'รูปใหญ่เกินไป ลองรูปอื่น',bad:'ข้อมูลไม่ครบ ตรวจหัวข้อ สรุป หมวด และวันหมดอายุ'}[j.err]||'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
+ }catch(e){say('bad','ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ต แล้วลองใหม่')}
+ $('send').disabled=false;
+});
+</script>
+</body>
+</html>

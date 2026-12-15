@@ -43,6 +43,16 @@ async function apiWho(emp){
  if(!apiOn()||navigator.onLine===false)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
  try{const r=await fetch(CFG.api+'?a=who&emp='+encodeURIComponent(emp),{signal:c.signal});const j=await r.json();return j&&j.ok?j:null}catch(e){return null}finally{clearTimeout(t)}}
 /* คำถามที่ยังส่งไม่ได้ (ไม่มีเน็ต / ตัวกลางยังไม่เปิด) เก็บไว้ในเครื่อง แล้วส่งให้เองภายหลัง */
+/* ประกาศจาก Admin (อนุมัติแล้วในชีต) ผ่านตัวกลาง · เก็บสำเนาล่าสุดไว้ใช้ตอนออฟไลน์ */
+const AC='mpm-ac';
+async function apiContent(){
+ const cached=()=>LS.get(AC,[]);
+ if(!apiOn()||navigator.onLine===false)return cached();
+ try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),5000);
+  const r=await fetch(CFG.api+'?a=content',{signal:ctl.signal});clearTimeout(t);const j=await r.json();
+  if(!j||!j.ok||!Array.isArray(j.items))return cached();
+  const ok=j.items.filter(x=>x&&/^a-[\w-]+$/.test(x.id||'')&&CATS[x.cat]&&x.title&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&(!x.img||/^https:\/\/drive\.google\.com\/thumbnail\?/.test(x.img)));
+  LS.set(AC,ok);return ok}catch(e){return cached()}}
 const QQ='mpm-qq';
 async function flushQQ(){
  if(!apiOn()||navigator.onLine===false)return false;let q=LS.get(QQ,[]);

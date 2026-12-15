@@ -46,14 +46,14 @@ let wasWide=matchMedia('(min-width:860px)').matches;
 addEventListener('resize',()=>{const w=matchMedia('(min-width:860px)').matches;if(w!==wasWide){wasWide=w;if((location.hash.slice(1)||'home')==='home')home()}});
 async function boot(){
  const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(f);return r.json()};
- try{const [cfg,ct]=await Promise.all([get('config.json'),get('content.json')]);CFG=cfg;CFG._updated=ct.updated;const t=new Date(),td=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;ITEMS=(ct.items||[]).filter(x=>!x.expires||td<=x.expires)}
+ try{const [cfg,ct]=await Promise.all([get('config.json'),get('content.json')]);CFG=cfg;CFG._updated=ct.updated;const td=tdISO(),ids=new Set((ct.items||[]).map(x=>x.id));const ad=(await apiContent()).filter(x=>!ids.has(x.id));ITEMS=[...(ct.items||[]),...ad].filter(x=>!x.expires||td<=x.expires)}
  catch(e){app.innerHTML='<div class="hello"><h1>โหลดข้อมูลไม่ได้</h1><p>ตรวจสอบอินเทอร์เน็ต แล้วลองเปิดใหม่อีกครั้ง</p></div>';return}
  byDate=[...ITEMS].sort((a,b)=>b.date.localeCompare(a.date));
  log('open_app');
  addEventListener('hashchange',route);route();foot();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  initPush();
- if('caches' in window)caches.open('mpm-img').then(c=>Promise.all(ITEMS.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||c.add(x.img).catch(()=>{}))))).catch(()=>{});
+ if('caches' in window)caches.open('mpm-img').then(c=>Promise.all(ITEMS.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||(/^https:/.test(x.img)?fetch(x.img,{mode:'no-cors'}).then(res=>c.put(x.img,res)):c.add(x.img)).catch(()=>{}))))).catch(()=>{});
  if(!(user&&user.emp))setTimeout(()=>onboard(),400);else fillWho();
  flushQQ();
 }
