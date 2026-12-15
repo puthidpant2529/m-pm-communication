@@ -173,9 +173,14 @@ function post_(d) {
       img = f.getUrl();
     }
     const txt = (x, n) => cell_(String(x || '').trim(), n);
-    annSheet_().appendRow([id, now, txt(d.by, 60), cat, txt(title, 100), txt(it.key, 100), txt(summary, 700),
+    const row = [id, now, txt(d.by, 60), cat, txt(title, 100), txt(it.key, 100), txt(summary, 700),
       it.urgent === true, dt(it.due), dt(it.on), dt(it.expires), txt(it.source, 120), txt(it.unit, 80),
-      txt(it.keys, 120), it.doc === true, img, true, false, '']);
+      txt(it.keys, 120), it.doc === true, img, true, false, ''];
+    // เขียนต่อจากแถวสุดท้ายที่มี "รหัสเรื่อง" (ไม่ใช้ appendRow เพราะช่องติ๊กว่างทำให้แถวไปโผล่ท้ายชีต)
+    const sh = annSheet_(), n = sh.getRange('A1:A').getValues().filter(r => String(r[0]).trim()).length + 1;
+    sh.getRange(n, 1, 1, row.length).setValues([row]);
+    const cb = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+    [8, 15, 17, 18].forEach(col => sh.getRange(n, col).setDataValidation(cb));
     if (set.fallback) {
       try {
         const ss = SpreadsheetApp.getActive();
@@ -237,7 +242,6 @@ function annSheet_() {
     sh = ss.insertSheet(SH_ANN);
     sh.appendRow(ANN_HEAD);
     sh.setFrozenRows(1);
-    sh.getRange('H2:H').insertCheckboxes(); sh.getRange('O2:O').insertCheckboxes(); sh.getRange('Q2:R').insertCheckboxes();
   }
   return sh;
 }
