@@ -7,7 +7,8 @@
  *   2. q    : แอปส่งคำถามมา → บันทึกลงแท็บ "คำถาม"
  *             (ถ้าเปิดสวิตช์ในแท็บ "ตั้งค่า" จะส่งอีเมลถึง SM ที่สังกัดด้วย)
  *   3. post : Admin ส่งประกาศจากหน้า admin.html (ต้องใส่รหัสผ่าน Admin ช่อง B4 แท็บ "ตั้งค่า")
- *             → เก็บรูปในโฟลเดอร์ "รูปประกาศจาก Admin" + เพิ่มแถวในแท็บ "ประกาศ" + แจ้งอีเมลผู้ดูแล (B3)
+ *             แนบแค่รูปก็ได้ → เก็บรูปแบบส่วนตัว + เพิ่มแถวสถานะ "รอ AI" ในแท็บ "ประกาศ" + แจ้งอีเมลผู้ดูแล (B3)
+ *             Claude สรุป + ปิดทับรูป → สถานะ "รออนุมัติ" → ผู้ดูแลติ๊กอนุมัติ → รูปถูกเปิดให้แอปเห็น
  *   4. content : แอปขอประกาศ → ส่งเฉพาะแถวที่ติ๊ก "อนุมัติ" และยังไม่หมดอายุ
  * รายชื่อทั้งหมดอยู่ในไฟล์นี้เท่านั้น ไม่อยู่ในแอปหรือ GitHub
  *
@@ -142,10 +143,13 @@ function clip_(x, n) { return String(x || '').slice(0, n); }
 function cell_(x, n) { const s = clip_(x, n); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 
 /* ---------- 3. Admin ส่งประกาศ ---------- */
-// คอลัมน์แท็บ "ประกาศ" (A–S)
-const ANN_HEAD = ['รหัสเรื่อง', 'ส่งเมื่อ', 'ผู้ส่ง', 'หมวด', 'หัวข้อ', 'ต้องรู้ (1 บรรทัด)', 'สรุป',
-  'ด่วน', 'ต้องทำภายใน', 'วันจัดงาน', 'หมดอายุ', 'ที่มา', 'หน่วยงานที่ถามได้', 'คำค้นเพิ่ม',
-  'เป็นเอกสาร (ซูม 200%)', 'รูป', 'ปิดทับข้อมูลส่วนบุคคลแล้ว', '✅ อนุมัติ (ผู้ดูแลติ๊ก)', 'หมายเหตุ'];
+// คอลัมน์แท็บ "ประกาศ" (A–U) · สถานะ: รอ AI → (Claude สรุป + ปิดทับรูป) → รออนุมัติ → ผู้ดูแลติ๊ก T → ขึ้นแอป
+const ANN_HEAD = ['รหัสเรื่อง', 'ส่งเมื่อ', 'ผู้ส่ง', 'สถานะ', 'ข้อความจาก Admin', 'หมวด', 'หัวข้อ',
+  'ต้องรู้ (1 บรรทัด)', 'สรุป', 'ด่วน', 'ต้องทำภายใน', 'วันจัดงาน', 'หมดอายุ', 'ที่มา', 'หน่วยงานที่ถามได้',
+  'คำค้นเพิ่ม', 'เป็นเอกสาร (ซูม 200%)', 'รูปต้นฉบับ (ส่วนตัว)', 'รูปที่ลงแอป (ปิดทับแล้ว)',
+  '✅ อนุมัติ (ผู้ดูแลติ๊ก)', 'หมายเหตุ'];
+const ANN_CB = [10, 17, 20];             // คอลัมน์ช่องติ๊ก: ด่วน, เป็นเอกสาร, อนุมัติ
+const ST_AI = 'รอ AI', ST_OK = 'รออนุมัติ';
 
 function post_(d) {
   const set = settings_();
@@ -157,44 +161,47 @@ function post_(d) {
   const cat = CATS.indexOf(it.cat) >= 0 ? it.cat : '';
   const title = clip_(String(it.title || '').trim(), 100), summary = clip_(String(it.summary || '').trim(), 700);
   const dt = x => RE_DATE.test(String(x || '')) ? String(x) : '';
-  if (!cat || !title || !summary || !dt(it.expires) || it.pdpa !== true) return { ok: false, err: 'bad' };
+  const hasImg = !!(d.img && d.img.b64);
+  if (!hasImg && !(title && summary)) return { ok: false, err: 'bad' };
+  // Admin กรอกเองครบ + ยืนยันปิดทับรูปแล้ว → ข้ามขั้น AI ไปรออนุมัติเลย
+  const self = !!(cat && title && summary && dt(it.expires) && (!hasImg || it.pdpa === true));
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const now = new Date();
     const id = 'a-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
     let img = '';
-    if (d.img && d.img.b64) {
+    if (hasImg) {
       const type = /^image\/(jpeg|png|webp)$/.test(d.img.type) ? d.img.type : 'image/jpeg';
       const bytes = Utilities.base64Decode(String(d.img.b64));
       if (bytes.length > 8 * 1024 * 1024) return { ok: false, err: 'big' };
-      const f = imgFolder_().createFile(Utilities.newBlob(bytes, type, id + (type === 'image/png' ? '.png' : '.jpg')));
-      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // รูปที่ปิดทับแล้วเท่านั้น (ให้แอปแสดงได้)
-      img = f.getUrl();
+      // เก็บแบบส่วนตัว (ยังไม่แชร์) · รูปจะเปิดให้แอปเห็นได้เมื่อผู้ดูแลติ๊กอนุมัติเท่านั้น
+      img = imgFolder_().createFile(Utilities.newBlob(bytes, type, id + '-original' + (type === 'image/png' ? '.png' : '.jpg'))).getUrl();
     }
     const txt = (x, n) => cell_(String(x || '').trim(), n);
-    const row = [id, now, txt(d.by, 60), cat, txt(title, 100), txt(it.key, 100), txt(summary, 700),
-      it.urgent === true, dt(it.due), dt(it.on), dt(it.expires), txt(it.source, 120), txt(it.unit, 80),
-      txt(it.keys, 120), it.doc === true, img, true, false, ''];
+    const row = [id, now, txt(d.by, 60), self ? ST_OK : ST_AI, txt(d.note, 500), cat, txt(title, 100),
+      txt(it.key, 100), txt(summary, 700), it.urgent === true, dt(it.due), dt(it.on), dt(it.expires),
+      txt(it.source, 120), txt(it.unit, 80), txt(it.keys, 120), it.doc === true, img, self ? img : '', false, ''];
     // เขียนต่อจากแถวสุดท้ายที่มี "รหัสเรื่อง" (ไม่ใช้ appendRow เพราะช่องติ๊กว่างทำให้แถวไปโผล่ท้ายชีต)
     const sh = annSheet_(), n = sh.getRange('A1:A').getValues().filter(r => String(r[0]).trim()).length + 1;
     sh.getRange(n, 1, 1, row.length).setValues([row]);
     const cb = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-    [8, 15, 17, 18].forEach(col => sh.getRange(n, col).setDataValidation(cb));
+    ANN_CB.forEach(col => sh.getRange(n, col).setDataValidation(cb));
     if (set.fallback) {
       try {
         const ss = SpreadsheetApp.getActive();
         MailApp.sendEmail({
           to: set.fallback, name: 'M-PM Smart Communication',
-          subject: 'ประกาศใหม่รออนุมัติ: ' + clip_(title, 80),
-          body: ['มีประกาศใหม่จาก Admin' + (d.by ? ' (' + clip_(d.by, 60) + ')' : '') + ' รออนุมัติ', '',
-            'หัวข้อ: ' + title, 'ต้องรู้: ' + clip_(it.key, 100), '', summary, '',
-            'อนุมัติ: เปิดแท็บ "ประกาศ" แล้วติ๊กช่อง "อนุมัติ" ของแถว ' + id + ' (ขึ้นแอปภายใน 1 นาที)',
-            ss.getUrl() + '#gid=' + annSheet_().getSheetId()].join('\n')
+          subject: (self ? 'ประกาศใหม่รออนุมัติ: ' + clip_(title, 80) : 'ประกาศใหม่จาก Admin (รอ Claude สรุป)'),
+          body: ['มีประกาศใหม่จาก Admin' + (d.by ? ' (' + clip_(d.by, 60) + ')' : ''), '',
+            self ? 'หัวข้อ: ' + title + '\n\n' + summary : 'ข้อความจาก Admin: ' + (clip_(d.note, 500) || '-'), '',
+            self ? 'อนุมัติ: ติ๊กช่อง "อนุมัติ" ของแถว ' + id + ' (ขึ้นแอปภายใน 1 นาที)'
+                 : 'Claude จะสรุปและปิดทับข้อมูลส่วนบุคคลให้ในรอบถัดไป (หรือพิมพ์ "สรุปคิว" ในแชท) แล้วสถานะจะเป็น "รออนุมัติ"',
+            ss.getUrl() + '#gid=' + sh.getSheetId()].join('\n')
         });
       } catch (x) { /* ส่งอีเมลไม่ได้ ไม่เป็นไร แถวบันทึกแล้ว */ }
     }
-    return { ok: true, id: id };
+    return { ok: true, id: id, ai: !self };
   } finally {
     lock.releaseLock();
   }
@@ -212,27 +219,39 @@ function content_() {
     const s = x => String(x == null ? '' : x).trim();
     for (let i = 1; i < v.length; i++) {
       const r = v[i];
-      if (r[17] !== true || CATS.indexOf(s(r[3])) < 0 || !s(r[4])) continue;
-      const exp = ds(r[10]);
+      if (r[19] !== true || CATS.indexOf(s(r[5])) < 0 || !s(r[6]) || !s(r[8])) continue;
+      const exp = ds(r[12]);
       if (exp && exp < today) continue;
-      const it = { id: s(r[0]) || 'a-row' + (i + 1), cat: s(r[3]), date: ds(r[1]) || today, title: s(r[4]), summary: s(r[6]) };
-      if (s(r[5])) it.key = s(r[5]);
-      if (ds(r[8])) it.due = ds(r[8]);
-      if (ds(r[9])) it.on = ds(r[9]);
+      const it = { id: s(r[0]) || 'a-row' + (i + 1), cat: s(r[5]), date: ds(r[1]) || today, title: s(r[6]), summary: s(r[8]) };
+      if (s(r[7])) it.key = s(r[7]);
+      if (ds(r[10])) it.due = ds(r[10]);
+      if (ds(r[11])) it.on = ds(r[11]);
       if (exp) it.expires = exp;
-      if (r[7] === true) { it.urgent = true; it.urgentUntil = it.on || it.due || exp || today; }
-      if (s(r[11])) it.source = s(r[11]);
-      if (s(r[12])) it.ask = { unit: s(r[12]) };
-      if (s(r[13])) it.keys = s(r[13]);
-      if (r[14] === true) it.doc = true;
-      const m = s(r[15]).match(/[-\w]{25,}/);
-      if (m) it.img = 'https://drive.google.com/thumbnail?id=' + m[0] + '&sz=w2000';
+      if (r[9] === true) { it.urgent = true; it.urgentUntil = it.on || it.due || exp || today; }
+      if (s(r[13])) it.source = s(r[13]);
+      if (s(r[14])) it.ask = { unit: s(r[14]) };
+      if (s(r[15])) it.keys = s(r[15]);
+      if (r[16] === true) it.doc = true;
+      const m = s(r[18]).match(/[-\w]{25,}/);   // ใช้เฉพาะ "รูปที่ลงแอป" (ปิดทับแล้ว) ไม่ใช้รูปต้นฉบับ
+      if (m && share_(m[0])) it.img = 'https://drive.google.com/thumbnail?id=' + m[0] + '&sz=w2000';
       items.push(it);
     }
   }
   const out = { ok: true, items: items };
   c.put('content', JSON.stringify(out), 60);   // แก้/ติ๊กในชีตแล้ว แอปเห็นภายใน 1 นาที
   return out;
+}
+
+// เปิดรูปที่อนุมัติแล้วให้ "ทุกคนที่มีลิงก์ดูได้" (ทำครั้งเดียวต่อรูป)
+function share_(id) {
+  const c = CacheService.getScriptCache();
+  if (c.get('sh:' + id)) return true;
+  try {
+    const f = DriveApp.getFileById(id);
+    if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    c.put('sh:' + id, '1', 21600);
+    return true;
+  } catch (x) { return false; }
 }
 
 function annSheet_() {
