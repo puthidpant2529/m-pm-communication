@@ -48,7 +48,7 @@ const AC='mpm-ac';
 async function apiContent(){
  const cached=()=>LS.get(AC,[]);
  if(!apiOn()||navigator.onLine===false)return cached();
- try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),5000);
+ try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
   const r=await fetch(CFG.api+'?a=content',{signal:ctl.signal});clearTimeout(t);const j=await r.json();
   if(!j||!j.ok||!Array.isArray(j.items))return cached();
   const ok=j.items.filter(x=>x&&/^a-[\w-]+$/.test(x.id||'')&&CATS[x.cat]&&x.title&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&(!x.img||/^https:\/\/drive\.google\.com\/thumbnail\?/.test(x.img)));
