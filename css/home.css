@@ -24,3 +24,8 @@
 .nexthol{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;color:var(--ink);text-decoration:none}
 .nexthol>svg.i{width:30px;height:30px;flex:none;color:var(--pri)}.nexthol>span:nth-of-type(1){flex:1}.nexthol small{display:block;font:500 14px 'Prompt',sans-serif;color:var(--muted)}.nexthol b{font:600 17px/1.4 'Sarabun',sans-serif}
 .urg .when{align-self:flex-start;margin:0;background:#fff;color:#14213D}
+
+/* แบนเนอร์ภาพหน้างาน (โรงงาน Polymer · อาคาร · ห้องแล็บ) ใต้คำทักทายบนหน้าแรก */
+.hello{position:relative;margin:-22px -20px 14px;padding:22px 20px 118px;border-radius:0 0 26px 26px;
+ background:url(../img/bg-scenes.svg) no-repeat center bottom/auto 128px,linear-gradient(180deg,#CFE6FB,#EAF4FC)}
+@media(min-width:860px){.hello{margin:0 0 18px;border-radius:26px;padding:28px 32px 150px;background-size:auto 160px,auto}}

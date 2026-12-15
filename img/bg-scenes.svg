@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- ground -->
+<path d="M0 238 H900" stroke="#A9CBEE" stroke-width="2"/>
+<g stroke="#7FB2E5" stroke-width="2.2">
+<!-- ===== 1. Polymer plant ===== -->
+<!-- distillation columns -->
+<rect x="22" y="48" width="30" height="190" rx="15" fill="#DCEBFA"/>
+<rect x="64" y="88" width="24" height="150" rx="12" fill="#E6F1FC"/>
+<path d="M22 90 H52 M22 130 H52 M22 170 H52 M22 210 H52 M64 130 H88 M64 175 H88"/>
+<!-- ladder & platforms -->
+<path d="M56 60 V238 M60 60 V238" stroke-width="1.4"/>
+<path d="M56 80 H60 M56 100 H60 M56 120 H60 M56 140 H60 M56 160 H60 M56 180 H60 M56 200 H60 M56 220 H60" stroke-width="1.2"/>
+<path d="M14 110 H96 M14 170 H96" stroke-width="1.6"/>
+<!-- reactor sphere -->
+<circle cx="134" cy="176" r="34" fill="#DCEBFA"/>
+<path d="M112 206 L106 238 M156 206 L162 238 M134 210 V238" stroke-width="1.8"/>
+<path d="M104 176 H164" stroke-width="1.4"/>
+<!-- pipe rack -->
+<path d="M88 120 H250 M88 128 H250 M168 150 H250" stroke-width="2"/>
+<path d="M196 120 V238 M240 120 V238" stroke-width="1.8"/>
+<path d="M196 160 L240 200 M240 160 L196 200" stroke-width="1"/>
+<!-- storage tanks -->
+<path d="M206 238 V196 Q232 184 258 196 V238" fill="#E6F1FC"/>
+<path d="M252 238 V184 Q284 170 316 184 V238" fill="#DCEBFA"/>
+<path d="M252 210 H316 M206 216 H258" stroke-width="1.2"/>
+<!-- flare stack -->
+<path d="M326 238 V40 M332 238 V40" stroke-width="1.8"/>
+<path d="M320 238 L329 120 L338 238" stroke-width="1"/>
+<path d="M329 38 C323 30 327 22 329 16 C332 24 337 28 331 38 Z" fill="#FBD3AE" stroke="#F0A45B" stroke-width="1.6"/>
+<!-- ===== 2. Building maintenance ===== -->
+<rect x="350" y="62" width="110" height="176" rx="4" fill="#E6F1FC"/>
+<g stroke-width="1.3" fill="#FFFFFF">
+<rect x="362" y="76" width="18" height="16" rx="2"/><rect x="386" y="76" width="18" height="16" rx="2"/><rect x="410" y="76" width="18" height="16" rx="2"/><rect x="434" y="76" width="18" height="16" rx="2"/>
+<rect x="362" y="102" width="18" height="16" rx="2"/><rect x="386" y="102" width="18" height="16" rx="2"/><rect x="410" y="102" width="18" height="16" rx="2"/><rect x="434" y="102" width="18" height="16" rx="2"/>
+<rect x="362" y="128" width="18" height="16" rx="2"/><rect x="386" y="128" width="18" height="16" rx="2"/><rect x="410" y="128" width="18" height="16" rx="2"/><rect x="434" y="128" width="18" height="16" rx="2"/>
+<rect x="362" y="154" width="18" height="16" rx="2"/><rect x="386" y="154" width="18" height="16" rx="2"/><rect x="410" y="154" width="18" height="16" rx="2"/><rect x="434" y="154" width="18" height="16" rx="2"/>
+<rect x="362" y="180" width="18" height="16" rx="2"/><rect x="386" y="180" width="18" height="16" rx="2"/><rect x="410" y="180" width="18" height="16" rx="2"/><rect x="434" y="180" width="18" height="16" rx="2"/>
+</g>
+<path d="M392 238 V212 H418 V238" fill="#FFFFFF"/>
+<!-- rooftop chillers -->
+<rect x="360" y="44" width="34" height="18" rx="3" fill="#DCEBFA"/><rect x="404" y="48" width="26" height="14" rx="3" fill="#DCEBFA"/>
+<circle cx="377" cy="53" r="5" stroke-width="1.3"/>
+<!-- low wing -->
+<rect x="460" y="150" width="96" height="88" rx="3" fill="#DCEBFA"/>
+<path d="M472 170 H544 M472 190 H544 M472 210 H544" stroke-width="1.2"/>
+<!-- scissor lift with technician -->
+<path d="M500 238 H548 M504 238 V232 M544 238 V232" stroke-width="2"/>
+<path d="M508 232 L540 214 M540 232 L508 214 M508 214 L540 196 M540 214 L508 196" stroke-width="1.6"/>
+<path d="M500 196 H548 V188 H500 Z" fill="#FFFFFF"/>
+<circle cx="524" cy="166" r="6" fill="#FFFFFF"/>
+<path d="M518 161 Q524 153 530 161" stroke="#F0A45B" stroke-width="2.4"/>
+<path d="M524 172 V186 M524 176 L512 166 M524 176 L534 180" stroke-width="2"/>
+<!-- ===== 3. Lab maintenance ===== -->
+<rect x="590" y="96" width="290" height="142" rx="4" fill="#E6F1FC"/>
+<path d="M590 96 L640 70 H830 L880 96" fill="#DCEBFA"/>
+<!-- exhaust stacks -->
+<path d="M660 70 V44 H674 V70 M800 70 V50 H814 V70" fill="#DCEBFA"/>
+<!-- big window showing lab bench -->
+<rect x="606" y="112" width="180" height="96" rx="4" fill="#FFFFFF"/>
+<path d="M606 178 H786" stroke-width="1.8"/>
+<!-- flasks -->
+<path d="M628 178 L636 160 V150 H644 V160 L652 178 Z" fill="#DCEBFA"/>
+<path d="M664 178 V148 M672 178 V148 M660 148 H676" stroke-width="1.6"/>
+<!-- microscope -->
+<path d="M700 178 H726 M712 178 V166 M712 166 L722 146 M718 140 L728 150 M704 160 H716" stroke-width="1.8"/>
+<!-- fume hood -->
+<rect x="740" y="126" width="38" height="52" rx="3" fill="#E6F1FC" stroke-width="1.6"/>
+<path d="M740 146 H778" stroke-width="1.2"/>
+<!-- technician with toolbox -->
+<circle cx="830" cy="182" r="7" fill="#FFFFFF"/>
+<path d="M823 177 Q830 168 837 177" stroke="#F0A45B" stroke-width="2.4"/>
+<path d="M830 189 V214 M830 214 L822 238 M830 214 L838 238 M830 196 L818 208 M830 196 L846 206" stroke-width="2"/>
+<rect x="842" y="206" width="16" height="11" rx="2" fill="#FBD3AE" stroke="#F0A45B" stroke-width="1.6"/>
+<path d="M806 238 V222 H818" stroke-width="1.4"/>
+</g>
+</svg>
