@@ -21,8 +21,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Sarabun',Tah
 h1,h2,.p{font-family:'Prompt',Tahoma,sans-serif;font-weight:600;margin:0;line-height:1.25}
 header{background:var(--brand);color:#fff;padding:18px 20px}
 header h1{font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:15px}
-main{max-width:1040px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:18px}
-@media(min-width:900px){main{grid-template-columns:1fr 380px;align-items:start}.pv{position:sticky;top:16px}}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+/* Laptop / Windows: 2 คอลัมน์ ให้ปุ่มส่งเห็นโดยไม่ต้องเลื่อน */
+@media(min-width:960px){
+ main{max-width:1320px;padding:20px 28px 48px}
+ #f{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0 40px;padding:24px 28px}
+ #f details{grid-column:1/-1}
+ .colB{border-left:1px solid var(--line);padding-left:40px}
+ .drop img{max-height:max(220px,calc(100vh - 300px))}
+ header{padding:14px 28px}
+}
+.pair{display:grid;gap:0 16px}@media(min-width:560px){.pair{grid-template-columns:1fr 1fr}}
+.after{margin-top:22px;background:#F1F7FD;border-radius:14px;padding:16px 18px}
+.after .sm{font-size:16px;margin-bottom:10px}.after .hint{margin-top:10px}
+kbd{font:600 13px Consolas,monospace;background:#fff;border:1px solid #B8CFE6;border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.drop.over{border-color:var(--urg);background:#FFF6EC}
+.drop small+small{margin-top:2px;font-size:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h2{font-size:18px;margin-bottom:12px}
 label{display:block;font-weight:600;margin:14px 0 6px}
@@ -51,7 +65,7 @@ button:disabled{opacity:.55;cursor:wait}
 .pv .key{background:#FFF6EC;border-left:4px solid var(--urg);padding:8px 10px;border-radius:8px;margin:8px 0;font-weight:600}
 .pv .meta{color:var(--muted);font-size:14px}
 .steps{margin:0;padding-left:20px;color:var(--ink);font-size:16px;display:grid;gap:8px}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:170px;border:2.5px dashed #9CC6EE;border-radius:16px;background:#F1F7FD;cursor:pointer;text-align:center;padding:16px;margin:0}
+.drop{display:flex;transition:background .15s,border-color .15s;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:170px;border:2.5px dashed #9CC6EE;border-radius:16px;background:#F1F7FD;cursor:pointer;text-align:center;padding:16px;margin:0}
 .drop b{display:block;font:600 19px 'Prompt',Tahoma,sans-serif;color:var(--brand)}.drop small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
 .drop img{max-width:100%;max-height:340px;border-radius:10px}.drop.has{border-style:solid;border-color:var(--brand)}
 .sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -63,16 +77,21 @@ summary{cursor:pointer;font:600 16px 'Prompt',Tahoma,sans-serif;color:var(--bran
 <header><h1>ส่งประกาศใหม่ (Admin)</h1><p>M-PM Smart Communication · แนบรูปประกาศแล้วกดส่ง เท่านั้น</p></header>
 <main>
 <form id="f" class="card" novalidate>
- <h2>1. ผู้ส่ง</h2>
+ <div class="colA">
+ <h2>1. แนบประกาศ</h2>
+ <label class="drop" for="img"><span id="dropTxt"><b>คลิกเพื่อเลือกรูปประกาศ</b><small>หรือลากไฟล์มาวางตรงนี้ · หรือกด <kbd>Ctrl</kbd>+<kbd>V</kbd> วางรูปที่คัดลอกไว้ (เช่น จากอีเมล)</small><small>ภาพถ่าย, Infographic, ภาพหน้าจอ · ไฟล์ใหญ่ได้ ระบบย่อให้เอง</small></span><img id="pvImg" alt="" hidden></label>
+ <input id="img" type="file" accept="image/*" class="sr">
+ <h2 style="margin-top:22px">2. ผู้ส่ง <small class="hint" style="font-weight:400">(ติ๊กจำรหัสไว้ ครั้งต่อไปไม่ต้องกรอก)</small></h2>
+ <div class="pair"><div>
  <label for="pin">รหัสผ่าน Admin</label>
  <input id="pin" type="password" autocomplete="current-password" inputmode="numeric" required>
- <label class="chk"><input id="rem" type="checkbox"><span>จำรหัสผ่านไว้ในเครื่องนี้<small>ติ๊กเฉพาะเครื่องส่วนตัวของ Admin</small></span></label>
- <label for="by">ชื่อผู้ส่ง <small>(ให้ผู้ดูแลรู้ว่าใครส่ง)</small></label>
+ </div><div>
+<label for="by">ชื่อผู้ส่ง <small>(ให้ผู้ดูแลรู้ว่าใครส่ง)</small></label>
  <input id="by" type="text" maxlength="60" autocomplete="name">
-
- <h2 style="margin-top:26px">2. แนบประกาศ</h2>
- <label class="drop" for="img"><span id="dropTxt"><b>แตะเพื่อเลือกรูปประกาศ</b><small>ภาพถ่ายประกาศ, Infographic หรือภาพหน้าจอ · ไฟล์ใหญ่ได้ ระบบย่อให้เอง</small></span><img id="pvImg" alt="" hidden></label>
- <input id="img" type="file" accept="image/*" class="sr">
+</div></div>
+ <label class="chk"><input id="rem" type="checkbox"><span>จำรหัสผ่านไว้ในเครื่องนี้<small>ติ๊กเฉพาะเครื่องส่วนตัวของ Admin</small></span></label>
+ </div>
+ <div class="colB">
  <label for="note">ข้อความถึงผู้สรุป <small>(ไม่บังคับ เช่น "ด่วน ขึ้นก่อนศุกร์นี้" หรือ "ถามได้ที่ส่วน HR")</small></label>
  <textarea id="note" maxlength="500" style="min-height:80px"></textarea>
  <p class="hint">ไม่ต้องพิมพ์สรุปเอง Claude จะอ่านประกาศ สรุปเป็นภาษาง่าย ตั้งวันนับถอยหลัง และปิดทับชื่อ เบอร์ ลายเซ็นในรูปให้</p>
@@ -80,6 +99,12 @@ summary{cursor:pointer;font:600 16px 'Prompt',Tahoma,sans-serif;color:var(--bran
  <button id="send" type="submit">ส่งประกาศ</button>
  <div id="msg" class="msg" role="status" aria-live="polite"></div>
 
+ <div class="after">
+ <h2 class="sm">ส่งแล้วเกิดอะไรขึ้น</h2>
+ <ol class="steps"><li><b>Claude สรุป</b> และปิดทับข้อมูลส่วนบุคคลในรูป (วันทำงาน รอบเช้าและบ่าย)</li><li><b>ผู้ดูแลตรวจ</b> แล้วติ๊ก "อนุมัติ"</li><li><b>ขึ้นแอป</b> ภายใน 1 นาที</li></ol>
+ <p class="hint" style="margin-top:12px">รูปที่ส่งมาเก็บแบบส่วนตัว จะไม่มีใครเห็นจนกว่าผู้ดูแลจะอนุมัติ</p>
+</div>
+ </div>
  <details id="more">
  <summary>กรอกเองทั้งหมด (ไม่ต้องรอ Claude สรุป)</summary>
  <p class="hint">กรอก หมวด หัวข้อ สรุป วันหมดอายุ ครบ และติ๊กยืนยันปิดทับรูป → ไปรอผู้ดูแลอนุมัติได้ทันที</p>
@@ -115,11 +140,6 @@ summary{cursor:pointer;font:600 16px 'Prompt',Tahoma,sans-serif;color:var(--bran
  </details>
 </form>
 
-<aside class="card pv" aria-label="ขั้นตอน">
- <h2>ส่งแล้วเกิดอะไรขึ้น</h2>
- <ol class="steps"><li><b>Claude สรุป</b> และปิดทับข้อมูลส่วนบุคคลในรูป (วันทำงาน รอบเช้าและบ่าย)</li><li><b>ผู้ดูแลตรวจ</b> แล้วติ๊ก "อนุมัติ"</li><li><b>ขึ้นแอป</b> ภายใน 1 นาที</li></ol>
- <p class="hint" style="margin-top:12px">รูปที่ส่งมาเก็บแบบส่วนตัว จะไม่มีใครเห็นจนกว่าผู้ดูแลจะอนุมัติ</p>
-</aside>
 </main>
 <script>
 'use strict';
@@ -137,21 +157,31 @@ function preview(){counts()}
 $('f').addEventListener('input',preview);$('f').addEventListener('change',preview);preview();
 
 /* ย่อรูปให้ด้านยาวไม่เกิน 2000px แล้วแปลงเป็น JPEG (รูปจากมือถือมักใหญ่หลาย MB) */
-$('img').addEventListener('change',async()=>{
- IMG=null;$('pvImg').hidden=true;$('dropTxt').hidden=false;$('img').closest('form').querySelector('.drop').classList.remove('has');const f=$('img').files[0];if(!f)return;
+async function loadFile(f){
+ IMG=null;$('pvImg').hidden=true;$('dropTxt').hidden=false;document.querySelector('.drop').classList.remove('has');if(!f)return;
+ if(!/^image\//.test(f.type||'image/'))return say('bad','ไฟล์นี้ไม่ใช่รูป เลือกไฟล์ JPG หรือ PNG (ถ้าเป็น PDF ให้แคปหน้าจอแล้ววางด้วย Ctrl+V)');
  try{
   const bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)});
   const s=Math.min(1,2000/Math.max(bmp.naturalWidth,bmp.naturalHeight)),w=Math.round(bmp.naturalWidth*s),h=Math.round(bmp.naturalHeight*s);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);
-  const url=cv.toDataURL('image/jpeg',.85);IMG={type:'image/jpeg',b64:url.split(',')[1]};$('pvImg').src=url;$('pvImg').hidden=false;$('dropTxt').hidden=true;document.querySelector('.drop').classList.add('has');say('ok','แนบรูปแล้ว ✓ แตะที่รูปเพื่อเปลี่ยน');
+  const url=cv.toDataURL('image/jpeg',.85);IMG={type:'image/jpeg',b64:url.split(',')[1]};$('pvImg').src=url;$('pvImg').hidden=false;$('dropTxt').hidden=true;document.querySelector('.drop').classList.add('has');say('ok','แนบรูปแล้ว ✓ คลิกที่รูป ลากไฟล์ใหม่มาวาง หรือ Ctrl+V เพื่อเปลี่ยน');
  }catch(e){say('bad','เปิดรูปนี้ไม่ได้ ลองบันทึกเป็น JPG หรือ PNG แล้วเลือกใหม่')}
-});
+}
+$('img').addEventListener('change',()=>loadFile($('img').files[0]));
+/* ลากไฟล์มาวาง (Windows Explorer / Outlook) */
+const dz=document.querySelector('.drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('over')));
+dz.addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer&&e.dataTransfer.files||[])][0];$('img').value='';loadFile(f)});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+/* Ctrl+V วางรูปจากคลิปบอร์ด (เช่น แคปหน้าจอด้วย Win+Shift+S หรือคัดลอกรูปจากอีเมล) */
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;e.preventDefault();$('img').value='';loadFile(it.getAsFile())});
 
 function say(k,t){const m=$('msg');m.className='msg '+k;m.textContent=t}
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const cat=(document.querySelector('[name=cat]:checked')||{}).value,v=id=>$(id).value.trim();
- if(!v('pin'))return say('bad','ใส่รหัสผ่าน Admin ก่อนส่ง');
+ if(!v('pin')){$('pin').focus();return say('bad','ใส่รหัสผ่าน Admin ก่อนส่ง (ช่องด้านซ้าย ใต้รูปประกาศ)')}
  if(!IMG&&!(v('title')&&v('summary')))return say('bad','แนบรูปประกาศก่อนส่ง (หรือกรอกหัวข้อและสรุปเองในหัวข้อด้านล่าง)');
  if(!API)return say('bad','ยังเชื่อมระบบไม่ได้ ลองรีเฟรชหน้านี้');
  const body={a:'post',pin:v('pin'),by:v('by'),note:v('note'),item:{cat,title:v('title'),key:v('key'),summary:v('summary'),urgent:$('urgent').checked,
@@ -162,7 +192,7 @@ $('f').addEventListener('submit',async e=>{
   if(j.ok){ls.set('mpm-adm-pin',$('rem').checked?v('pin'):'');ls.set('mpm-adm-by',v('by'));
    const done=j.ai?`ส่งแล้ว ✓ (รหัสเรื่อง ${j.id}) Claude จะสรุปและปิดทับข้อมูลให้ในรอบถัดไป แล้วผู้ดูแลอนุมัติ`:`ส่งแล้ว ✓ (รหัสเรื่อง ${j.id}) รอผู้ดูแลอนุมัติ แล้วจะขึ้นแอปเอง`;
    ['title','key','summary','on','due','expires','source','unit','keys','note','img'].forEach(id=>$(id).value='');['urgent','doc','pdpa'].forEach(id=>$(id).checked=false);document.querySelectorAll('[name=cat]').forEach(x=>x.checked=false);
-   IMG=null;$('pvImg').hidden=true;$('dropTxt').hidden=false;document.querySelector('.drop').classList.remove('has');preview();say('ok',done)}
+   IMG=null;$('img').value='';$('pvImg').hidden=true;$('dropTxt').hidden=false;document.querySelector('.drop').classList.remove('has');preview();say('ok',done)}
   else say('bad',{pin:'รหัสผ่าน Admin ไม่ถูกต้อง',off:'ยังไม่ได้เปิดใช้การส่งประกาศ ติดต่อผู้ดูแล',busy:'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',big:'รูปใหญ่เกินไป ลองรูปอื่น',bad:'ยังไม่ได้แนบรูปประกาศ'}[j.err]||'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
  }catch(e){say('bad','ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ต แล้วลองใหม่')}
  $('send').disabled=false;
