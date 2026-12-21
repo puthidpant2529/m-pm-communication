@@ -1,7 +1,7 @@
 {
- "name": "M-PM Smart Communication",
- "short_name": "M-PM Smart",
- "description": "ข่าวสาร มาตรการ ความปลอดภัย และแบบสำรวจ สำหรับทีม M-PM",
+ "name": "M-MM Smart Communication",
+ "short_name": "M-MM Smart",
+ "description": "ข่าวสาร มาตรการ ความปลอดภัย และแบบสำรวจ สำหรับทีม M-MM",
  "id": "./",
  "start_url": "./?src=app",
  "scope": "./",

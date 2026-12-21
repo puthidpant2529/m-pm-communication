@@ -1,7 +1,7 @@
 {
- "name": "M-PM ส่งประกาศ (Admin)",
- "short_name": "M-PM Admin",
- "description": "ส่งประกาศเข้าแอป M-PM Smart Communication",
+ "name": "M-MM ส่งประกาศ (Admin)",
+ "short_name": "M-MM Admin",
+ "description": "ส่งประกาศเข้าแอป M-MM Smart Communication",
  "id": "./admin.html",
  "start_url": "./admin.html",
  "scope": "./admin",
