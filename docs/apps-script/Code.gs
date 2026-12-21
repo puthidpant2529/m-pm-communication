@@ -1,5 +1,5 @@
 /**
- * ตัวกลางของแอป M-PM Smart Communication (Google Apps Script)
+ * ตัวกลางของแอป M-MM Smart Communication (Google Apps Script)
  *
  * อยู่ในไฟล์ "รายชื่อพนักงาน (ห้ามแชร์)" ใน Google Drive ส่วนตัวของผู้ดูแล
  * หน้าที่:
@@ -30,7 +30,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.a === 'who') return out_(who_(String(p.emp || '').trim()));
   if (p.a === 'content') return out_(content_());
-  return out_({ ok: true, app: 'M-PM Smart Communication' });
+  return out_({ ok: true, app: 'M-MM Smart Communication' });
 }
 
 function doPost(e) {
@@ -96,10 +96,10 @@ function question_(d) {
       try {
         MailApp.sendEmail({
           to: to,
-          name: 'M-PM Smart Communication',
-          subject: 'คำถามจากแอป M-PM Smart Communication' + (d.title ? ': ' + clip_(d.title, 80) : ''),
+          name: 'M-MM Smart Communication',
+          subject: 'คำถามจากแอป M-MM Smart Communication' + (d.title ? ': ' + clip_(d.title, 80) : ''),
           body: [
-            'มีคำถามจากพนักงานผ่านแอป M-PM Smart Communication',
+            'มีคำถามจากพนักงานผ่านแอป M-MM Smart Communication',
             '',
             'จาก: ' + (r[0] ? 'คุณ' + r[0] + ' ' : '') + '(รหัส ' + emp + ')',
             'ไซต์: ' + clip_(d.site, 60),
@@ -149,8 +149,8 @@ function cell_(x, n) { const s = clip_(x, n); return /^[=+\-@]/.test(s) ? "'" + 
 const ANN_HEAD = ['รหัสเรื่อง', 'ส่งเมื่อ', 'ผู้ส่ง', 'สถานะ', 'ข้อความจาก Admin', 'หมวด', 'หัวข้อ',
   'ต้องรู้ (1 บรรทัด)', 'สรุป', 'ด่วน', 'ต้องทำภายใน', 'วันจัดงาน', 'หมดอายุ', 'ที่มา', 'หน่วยงานที่ถามได้',
   'คำค้นเพิ่ม', 'เป็นเอกสาร (ซูม 200%)', 'รูปต้นฉบับ (ส่วนตัว)', 'รูปที่ลงแอป (ปิดทับแล้ว)',
-  '✅ อนุมัติ (ผู้ดูแลติ๊ก)', 'หมายเหตุ', 'ลายนิ้วมือรูป (ตรวจซ้ำ)'];
-const ANN_CB = [10, 17, 20];             // คอลัมน์ช่องติ๊ก: ด่วน, เป็นเอกสาร, อนุมัติ
+  '✅ อนุมัติ (ผู้ดูแลติ๊ก)', 'หมายเหตุ', 'ลายนิ้วมือรูป (ตรวจซ้ำ)', '⚡ อนุมัติทันที (ไม่รอ AI)'];
+const ANN_CB = [10, 17, 20, 23];         // คอลัมน์ช่องติ๊ก: ด่วน, เป็นเอกสาร, อนุมัติ, อนุมัติทันที
 const ST_AI = 'รอ AI', ST_OK = 'รออนุมัติ', ST_CANCEL = 'ยกเลิกโดย Admin';
 const RE_HASH = /^[0-9a-f]{16}$/;
 const isCancel_ = x => /^ยกเลิก/.test(String(x || '').trim());   // "ยกเลิก" (ผู้ดูแลเลือก) หรือ "ยกเลิกโดย Admin"
@@ -185,7 +185,7 @@ function mine_(d) {
       if (r[1] instanceof Date && r[1].getTime() < since) continue;
       const exp = r[12] instanceof Date ? Utilities.formatDate(r[12], TZ, 'yyyy-MM-dd') : String(r[12] || '');
       out.push({ id: String(r[0]), sent: iso_(r[1]), by: String(r[2] || ''), status: String(r[3] || ''), note: String(r[4] || ''),
-        title: String(r[6] || ''), live: r[19] === true && !isCancel_(r[3]) && !!String(r[6]).trim() && !(exp && exp < today) });
+        title: String(r[6] || ''), live: !isCancel_(r[3]) && ((r[19] === true && !!String(r[6]).trim()) || r[22] === true) && !(exp && exp < today) });
     }
   }
   return { ok: true, items: out };
@@ -208,15 +208,16 @@ function cancelRow_(id, reason, by, set) {
   for (let i = 1; i < v.length; i++) {
     if (String(v[i][0]).trim() !== id) continue;
     if (isCancel_(v[i][3])) return { ok: true, id: id, already: true };
-    const wasLive = v[i][19] === true;
+    const wasLive = v[i][19] === true || v[i][22] === true;
     const note = [String(v[i][20] || '').trim(), 'ยกเลิกโดย Admin' + (by ? ' (' + clip_(by, 60) + ')' : '') + ' ' +
       Utilities.formatDate(new Date(), TZ, 'd/M HH:mm') + (reason ? ': ' + clip_(reason, 200) : '')].filter(String).join(' · ');
     sh.getRange(i + 1, 4).setValue(ST_CANCEL);
     sh.getRange(i + 1, 20).setValue(false);
+    sh.getRange(i + 1, 23).setValue(false);
     sh.getRange(i + 1, 21).setValue(cell_(note, 600));
     CacheService.getScriptCache().remove('content');
     if (wasLive && set.fallback) {
-      try { MailApp.sendEmail({ to: set.fallback, name: 'M-PM Smart Communication', subject: 'Admin เอาประกาศลงจากแอป: ' + clip_(String(v[i][6] || id), 80),
+      try { MailApp.sendEmail({ to: set.fallback, name: 'M-MM Smart Communication', subject: 'Admin เอาประกาศลงจากแอป: ' + clip_(String(v[i][6] || id), 80),
         body: 'ประกาศ ' + id + ' ที่อนุมัติแล้ว ถูก Admin ยกเลิก และถูกเอาลงจากแอปแล้ว' + (reason ? '\nเหตุผล: ' + reason : '') }); } catch (x) {}
     }
     return { ok: true, id: id, wasLive: wasLive };
@@ -266,7 +267,7 @@ function post_(d) {
     const row = [id, now, txt(d.by, 60), self ? ST_OK : ST_AI, txt(d.note, 500), cat, txt(title, 100),
       txt(it.key, 100), txt(summary, 700), it.urgent === true, dt(it.due), dt(it.on), dt(it.expires),
       txt(it.source, 120), txt(it.unit, 80), txt(it.keys, 120), it.doc === true, img, self ? img : '', false,
-      replaces ? 'ฉบับแก้ไขแทน ' + replaces : '', hash];
+      replaces ? 'ฉบับแก้ไขแทน ' + replaces : '', hash, false];
     // เขียนต่อจากแถวสุดท้ายที่มี "รหัสเรื่อง" (ไม่ใช้ appendRow เพราะช่องติ๊กว่างทำให้แถวไปโผล่ท้ายชีต)
     const sh = annSheet_(), n = sh.getRange('A1:A').getValues().filter(r => String(r[0]).trim()).length + 1;
     sh.getRange(n, 1, 1, row.length).setValues([row]);
@@ -277,12 +278,12 @@ function post_(d) {
       try {
         const ss = SpreadsheetApp.getActive();
         MailApp.sendEmail({
-          to: set.fallback, name: 'M-PM Smart Communication',
+          to: set.fallback, name: 'M-MM Smart Communication',
           subject: (self ? 'ประกาศใหม่รออนุมัติ: ' + clip_(title, 80) : 'ประกาศใหม่จาก Admin (รอ Claude สรุป)'),
           body: ['มีประกาศใหม่จาก Admin' + (d.by ? ' (' + clip_(d.by, 60) + ')' : ''), '',
             self ? 'หัวข้อ: ' + title + '\n\n' + summary : 'ข้อความจาก Admin: ' + (clip_(d.note, 500) || '-'), '',
             self ? 'อนุมัติ: ติ๊กช่อง "อนุมัติ" ของแถว ' + id + ' (ขึ้นแอปภายใน 1 นาที)'
-                 : 'Claude จะสรุปและปิดทับข้อมูลส่วนบุคคลให้ในรอบถัดไป (หรือพิมพ์ "สรุปคิว" ในแชท) แล้วสถานะจะเป็น "รออนุมัติ"',
+                 : 'Claude จะสรุปและปิดทับข้อมูลส่วนบุคคลให้ในรอบถัดไป (หรือพิมพ์ "สรุปคิว" ในแชท) แล้วสถานะจะเป็น "รออนุมัติ"\nเรื่องด่วน: ดูรูปต้นฉบับ (คอลัมน์ R) แล้วติ๊ก "⚡ อนุมัติทันที" (คอลัมน์ W) ขึ้นแอปภายใน 1 นาที',
             ss.getUrl() + '#gid=' + sh.getSheetId()].join('\n')
         });
       } catch (x) { /* ส่งอีเมลไม่ได้ ไม่เป็นไร แถวบันทึกแล้ว */ }
@@ -305,10 +306,16 @@ function content_() {
     const s = x => String(x == null ? '' : x).trim();
     for (let i = 1; i < v.length; i++) {
       const r = v[i];
-      if (r[19] !== true || isCancel_(r[3]) || CATS.indexOf(s(r[5])) < 0 || !s(r[6]) || !s(r[8])) continue;
-      const exp = ds(r[12]);
+      // T = อนุมัติปกติ (ต้องมีหัวข้อ+สรุปแล้ว) · W = ⚡ อนุมัติทันที (ขึ้นเลย แม้ Claude ยังไม่สรุป)
+      const now_ = r[22] === true, ok_ = r[19] === true && CATS.indexOf(s(r[5])) >= 0 && !!s(r[6]) && !!s(r[8]);
+      if (isCancel_(r[3]) || !(ok_ || now_)) continue;
+      let exp = ds(r[12]);
+      if (!exp && now_) { const e = new Date(r[1] instanceof Date ? r[1] : new Date()); e.setDate(e.getDate() + 14); exp = Utilities.formatDate(e, TZ, 'yyyy-MM-dd'); }
       if (exp && exp < today) continue;
-      const it = { id: s(r[0]) || 'a-row' + (i + 1), cat: s(r[5]), date: ds(r[1]) || today, title: s(r[6]), summary: s(r[8]) };
+      const note = s(r[4]);
+      const it = { id: s(r[0]) || 'a-row' + (i + 1), cat: CATS.indexOf(s(r[5])) >= 0 ? s(r[5]) : 'measure', date: ds(r[1]) || today,
+        title: s(r[6]) || clip_(note, 60) || 'ประกาศใหม่ (ดูรายละเอียดในภาพ)', summary: s(r[8]) || note || 'ดูรายละเอียดในภาพประกาศ' };
+      if (now_ && !s(r[6])) { it.urgent = true; it.urgentUntil = exp; it.doc = true; }
       if (s(r[7])) it.key = s(r[7]);
       if (ds(r[10])) it.due = ds(r[10]);
       if (ds(r[11])) it.on = ds(r[11]);
@@ -318,7 +325,8 @@ function content_() {
       if (s(r[14])) it.ask = { unit: s(r[14]) };
       if (s(r[15])) it.keys = s(r[15]);
       if (r[16] === true) it.doc = true;
-      const m = s(r[18]).match(/[-\w]{25,}/);   // ใช้เฉพาะ "รูปที่ลงแอป" (ปิดทับแล้ว) ไม่ใช้รูปต้นฉบับ
+      // ปกติใช้ "รูปที่ลงแอป" (ปิดทับแล้ว) · อนุมัติทันทีแต่ยังไม่มี → ใช้รูปต้นฉบับ (ผู้ดูแลตรวจแล้วจึงติ๊ก W)
+      const m = (s(r[18]) || (now_ ? s(r[17]) : '')).match(/[-\w]{25,}/);
       if (m && share_(m[0])) it.img = 'https://drive.google.com/thumbnail?id=' + m[0] + '&sz=w2000';
       items.push(it);
     }
