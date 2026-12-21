@@ -49,16 +49,16 @@ let BASE=[];
 function setItems(ad){const td=tdISO(),ids=new Set(BASE.map(x=>x.id));ITEMS=[...BASE,...ad.filter(x=>!ids.has(x.id))].filter(x=>!x.expires||td<=x.expires);byDate=[...ITEMS].sort((a,b)=>b.date.localeCompare(a.date))}
 async function refreshAdmin(){const before=JSON.stringify(LS.get(AC,[])),ad=await apiContent();if(JSON.stringify(ad)===before)return;
  setItems(ad);const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(!typing&&!document.querySelector('.modal.open,.zoom.open,.sheet.open'))route();
- if('caches' in window)caches.open('mpm-img').then(c=>Promise.all(ad.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||fetch(x.img,{mode:'no-cors'}).then(res=>c.put(x.img,res)).catch(()=>{}))))).catch(()=>{})}
+ if('caches' in window)caches.open('mpm-img2').then(c=>Promise.all(ad.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||fetch(x.img,{mode:'no-cors'}).then(res=>c.put(x.img,res)).catch(()=>{}))))).catch(()=>{})}
 async function boot(){
  const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(f);return r.json()};
  try{const [cfg,ct]=await Promise.all([get('config.json'),get('content.json')]);CFG=cfg;CFG._updated=ct.updated;BASE=ct.items||[];setItems(LS.get(AC,[]))}
  catch(e){app.innerHTML='<div class="hello"><h1>โหลดข้อมูลไม่ได้</h1><p>ตรวจสอบอินเทอร์เน็ต แล้วลองเปิดใหม่อีกครั้ง</p></div>';return}
   log('open_app');
  addEventListener('hashchange',route);route();foot();
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!document.querySelector('input:focus,textarea:focus,.modal.open')){rl=1;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
  initPush();
- if('caches' in window)caches.open('mpm-img').then(c=>Promise.all(ITEMS.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||(/^https:/.test(x.img)?fetch(x.img,{mode:'no-cors'}).then(res=>c.put(x.img,res)):c.add(x.img)).catch(()=>{}))))).catch(()=>{});
+ if('caches' in window)caches.open('mpm-img2').then(c=>Promise.all(ITEMS.filter(x=>x.img).map(x=>c.match(x.img).then(m=>m||(/^https:/.test(x.img)?fetch(x.img,{mode:'no-cors'}).then(res=>c.put(x.img,res)):c.add(x.img)).catch(()=>{}))))).catch(()=>{});
  if(!(user&&user.emp))setTimeout(()=>onboard(),400);else fillWho();
  flushQQ();refreshAdmin();
 }
