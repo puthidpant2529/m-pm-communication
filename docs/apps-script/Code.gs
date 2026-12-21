@@ -38,6 +38,8 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'bad' }); }
   if (d.a === 'q') return out_(question_(d));
   if (d.a === 'post') return out_(post_(d));
+  if (d.a === 'mine') return out_(mine_(d));
+  if (d.a === 'cancel') return out_(cancel_(d));
   return out_({ ok: false, err: 'unknown' });
 }
 
@@ -147,16 +149,84 @@ function cell_(x, n) { const s = clip_(x, n); return /^[=+\-@]/.test(s) ? "'" + 
 const ANN_HEAD = ['รหัสเรื่อง', 'ส่งเมื่อ', 'ผู้ส่ง', 'สถานะ', 'ข้อความจาก Admin', 'หมวด', 'หัวข้อ',
   'ต้องรู้ (1 บรรทัด)', 'สรุป', 'ด่วน', 'ต้องทำภายใน', 'วันจัดงาน', 'หมดอายุ', 'ที่มา', 'หน่วยงานที่ถามได้',
   'คำค้นเพิ่ม', 'เป็นเอกสาร (ซูม 200%)', 'รูปต้นฉบับ (ส่วนตัว)', 'รูปที่ลงแอป (ปิดทับแล้ว)',
-  '✅ อนุมัติ (ผู้ดูแลติ๊ก)', 'หมายเหตุ'];
+  '✅ อนุมัติ (ผู้ดูแลติ๊ก)', 'หมายเหตุ', 'ลายนิ้วมือรูป (ตรวจซ้ำ)'];
 const ANN_CB = [10, 17, 20];             // คอลัมน์ช่องติ๊ก: ด่วน, เป็นเอกสาร, อนุมัติ
-const ST_AI = 'รอ AI', ST_OK = 'รออนุมัติ';
+const ST_AI = 'รอ AI', ST_OK = 'รออนุมัติ', ST_CANCEL = 'ยกเลิกโดย Admin';
+const RE_HASH = /^[0-9a-f]{16}$/;
+const isCancel_ = x => /^ยกเลิก/.test(String(x || '').trim());   // "ยกเลิก" (ผู้ดูแลเลือก) หรือ "ยกเลิกโดย Admin"
+
+// ตรวจรหัสผ่าน Admin (กันเดารหัส: ผิดเกิน 10 ครั้งใน 10 นาที หยุดรับชั่วคราว)
+function pinErr_(d, set) {
+  if (!set.pin || set.pin.length < 4) return 'off';
+  const c = CacheService.getScriptCache(), fk = 'pinfail' + Math.floor(Date.now() / 600000);
+  if (Number(c.get(fk) || 0) >= 10) return 'busy';
+  if (String(d.pin || '').trim() !== set.pin) { c.put(fk, String(Number(c.get(fk) || 0) + 1), 1200); return 'pin'; }
+  return '';
+}
+// ความต่างของลายนิ้วมือรูป (dHash 64 บิต) · ≤ 8 = รูปเดียวกันหรือเกือบเหมือน
+function hamming_(a, b) {
+  let n = 0;
+  for (let i = 0; i < 16; i++) { let x = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (x) { n += x & 1; x >>= 1; } }
+  return n;
+}
+const iso_ = x => x instanceof Date ? Utilities.formatDate(x, TZ, "yyyy-MM-dd'T'HH:mm:ss") : String(x || '');
+
+/* รายการประกาศที่ Admin ส่ง (60 วันล่าสุด) ให้หน้า Admin แสดงสถานะ */
+function mine_(d) {
+  const err = pinErr_(d, settings_());
+  if (err) return { ok: false, err: err };
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH_ANN);
+  const out = [], since = Date.now() - 60 * 864e5, today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (sh) {
+    const v = sh.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1 && out.length < 40; i--) {
+      const r = v[i];
+      if (!String(r[0]).trim()) continue;
+      if (r[1] instanceof Date && r[1].getTime() < since) continue;
+      const exp = r[12] instanceof Date ? Utilities.formatDate(r[12], TZ, 'yyyy-MM-dd') : String(r[12] || '');
+      out.push({ id: String(r[0]), sent: iso_(r[1]), by: String(r[2] || ''), status: String(r[3] || ''), note: String(r[4] || ''),
+        title: String(r[6] || ''), live: r[19] === true && !isCancel_(r[3]) && !!String(r[6]).trim() && !(exp && exp < today) });
+    }
+  }
+  return { ok: true, items: out };
+}
+
+/* Admin ยกเลิกประกาศที่ส่งผิด (ถ้าขึ้นแอปแล้ว จะเอาลงภายใน 1 นาที) */
+function cancel_(d) {
+  const set = settings_(), err = pinErr_(d, set);
+  if (err) return { ok: false, err: err };
+  const id = String(d.id || '').trim();
+  if (!/^a-[\w-]+$/.test(id)) return { ok: false, err: 'bad' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return cancelRow_(id, String(d.reason || '').trim(), d.by, set); } finally { lock.releaseLock(); }
+}
+function cancelRow_(id, reason, by, set) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH_ANN);
+  if (!sh) return { ok: false, err: 'notfound' };
+  const v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]).trim() !== id) continue;
+    if (isCancel_(v[i][3])) return { ok: true, id: id, already: true };
+    const wasLive = v[i][19] === true;
+    const note = [String(v[i][20] || '').trim(), 'ยกเลิกโดย Admin' + (by ? ' (' + clip_(by, 60) + ')' : '') + ' ' +
+      Utilities.formatDate(new Date(), TZ, 'd/M HH:mm') + (reason ? ': ' + clip_(reason, 200) : '')].filter(String).join(' · ');
+    sh.getRange(i + 1, 4).setValue(ST_CANCEL);
+    sh.getRange(i + 1, 20).setValue(false);
+    sh.getRange(i + 1, 21).setValue(cell_(note, 600));
+    CacheService.getScriptCache().remove('content');
+    if (wasLive && set.fallback) {
+      try { MailApp.sendEmail({ to: set.fallback, name: 'M-PM Smart Communication', subject: 'Admin เอาประกาศลงจากแอป: ' + clip_(String(v[i][6] || id), 80),
+        body: 'ประกาศ ' + id + ' ที่อนุมัติแล้ว ถูก Admin ยกเลิก และถูกเอาลงจากแอปแล้ว' + (reason ? '\nเหตุผล: ' + reason : '') }); } catch (x) {}
+    }
+    return { ok: true, id: id, wasLive: wasLive };
+  }
+  return { ok: false, err: 'notfound' };
+}
 
 function post_(d) {
-  const set = settings_();
-  if (!set.pin || set.pin.length < 4) return { ok: false, err: 'off' };
-  const c = CacheService.getScriptCache(), fk = 'pinfail' + Math.floor(Date.now() / 600000);
-  if (Number(c.get(fk) || 0) >= 10) return { ok: false, err: 'busy' };
-  if (String(d.pin || '').trim() !== set.pin) { c.put(fk, String(Number(c.get(fk) || 0) + 1), 1200); return { ok: false, err: 'pin' }; }
+  const set = settings_(), perr = pinErr_(d, set);
+  if (perr) return { ok: false, err: perr };
   const it = d.item || {};
   const cat = CATS.indexOf(it.cat) >= 0 ? it.cat : '';
   const title = clip_(String(it.title || '').trim(), 100), summary = clip_(String(it.summary || '').trim(), 700);
@@ -165,11 +235,25 @@ function post_(d) {
   if (!hasImg && !(title && summary)) return { ok: false, err: 'bad' };
   // Admin กรอกเองครบ + ยืนยันปิดทับรูปแล้ว → ข้ามขั้น AI ไปรออนุมัติเลย
   const self = !!(cat && title && summary && dt(it.expires) && (!hasImg || it.pdpa === true));
+  const hash = RE_HASH.test(String(d.hash || '')) ? String(d.hash) : '';
+  const replaces = /^a-[\w-]+$/.test(String(d.replaces || '')) ? String(d.replaces) : '';
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const now = new Date();
-    const id = 'a-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
+    // ตรวจรูปซ้ำกับประกาศที่ส่งมาแล้ว (120 วัน ไม่นับที่ยกเลิก และไม่นับเรื่องที่กำลังส่งฉบับแก้ไขแทน)
+    if (hash && d.force !== true) {
+      const sh0 = SpreadsheetApp.getActive().getSheetByName(SH_ANN);
+      const v0 = sh0 ? sh0.getDataRange().getValues() : [], since = Date.now() - 120 * 864e5;
+      for (let i = v0.length - 1; i >= 1; i--) {
+        const r = v0[i], h = String(r[21] || '');
+        if (!RE_HASH.test(h) || isCancel_(r[3]) || String(r[0]) === replaces) continue;
+        if (r[1] instanceof Date && r[1].getTime() < since) continue;
+        if (hamming_(h, hash) <= 8) return { ok: false, err: 'dup', dup: { id: String(r[0]), sent: iso_(r[1]), by: String(r[2] || ''), status: String(r[3] || ''), title: String(r[6] || ''), live: r[19] === true } };
+      }
+    }
+    const now = new Date(), used = annSheet_().getRange('A1:A').getValues().map(r => String(r[0]).trim());
+    let id = 'a-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
+    for (let k = 2; used.indexOf(id) >= 0; k++) id = 'a-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss') + '-' + k;  // ส่ง 2 เรื่องในวินาทีเดียว
     let img = '';
     if (hasImg) {
       const type = /^image\/(jpeg|png|webp)$/.test(d.img.type) ? d.img.type : 'image/jpeg';
@@ -181,12 +265,14 @@ function post_(d) {
     const txt = (x, n) => cell_(String(x || '').trim(), n);
     const row = [id, now, txt(d.by, 60), self ? ST_OK : ST_AI, txt(d.note, 500), cat, txt(title, 100),
       txt(it.key, 100), txt(summary, 700), it.urgent === true, dt(it.due), dt(it.on), dt(it.expires),
-      txt(it.source, 120), txt(it.unit, 80), txt(it.keys, 120), it.doc === true, img, self ? img : '', false, ''];
+      txt(it.source, 120), txt(it.unit, 80), txt(it.keys, 120), it.doc === true, img, self ? img : '', false,
+      replaces ? 'ฉบับแก้ไขแทน ' + replaces : '', hash];
     // เขียนต่อจากแถวสุดท้ายที่มี "รหัสเรื่อง" (ไม่ใช้ appendRow เพราะช่องติ๊กว่างทำให้แถวไปโผล่ท้ายชีต)
     const sh = annSheet_(), n = sh.getRange('A1:A').getValues().filter(r => String(r[0]).trim()).length + 1;
     sh.getRange(n, 1, 1, row.length).setValues([row]);
     const cb = SpreadsheetApp.newDataValidation().requireCheckbox().build();
     ANN_CB.forEach(col => sh.getRange(n, col).setDataValidation(cb));
+    if (replaces) cancelRow_(replaces, 'ส่งฉบับแก้ไขแล้ว (' + id + ')', d.by, set);
     if (set.fallback) {
       try {
         const ss = SpreadsheetApp.getActive();
@@ -201,7 +287,7 @@ function post_(d) {
         });
       } catch (x) { /* ส่งอีเมลไม่ได้ ไม่เป็นไร แถวบันทึกแล้ว */ }
     }
-    return { ok: true, id: id, ai: !self };
+    return { ok: true, id: id, ai: !self, replaced: replaces || undefined };
   } finally {
     lock.releaseLock();
   }
@@ -219,7 +305,7 @@ function content_() {
     const s = x => String(x == null ? '' : x).trim();
     for (let i = 1; i < v.length; i++) {
       const r = v[i];
-      if (r[19] !== true || CATS.indexOf(s(r[5])) < 0 || !s(r[6]) || !s(r[8])) continue;
+      if (r[19] !== true || isCancel_(r[3]) || CATS.indexOf(s(r[5])) < 0 || !s(r[6]) || !s(r[8])) continue;
       const exp = ds(r[12]);
       if (exp && exp < today) continue;
       const it = { id: s(r[0]) || 'a-row' + (i + 1), cat: s(r[5]), date: ds(r[1]) || today, title: s(r[6]), summary: s(r[8]) };

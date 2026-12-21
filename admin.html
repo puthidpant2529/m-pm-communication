@@ -32,6 +32,21 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
  header{padding:14px 28px}
 }
 .pair{display:grid;gap:0 16px}@media(min-width:560px){.pair{grid-template-columns:1fr 1fr}}
+.warn{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FFF6EC;border:1.5px solid var(--urg);color:#7A3E00}
+.warn b{color:#5C2E00}.warn .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ghost{width:auto;min-height:40px;margin:0;padding:0 16px;font-size:15px;background:#fff;color:var(--brand);border:1.5px solid var(--brand);border-radius:10px}
+.ghost.red{color:var(--bad);border-color:var(--bad)}.ghost:disabled{opacity:.4;cursor:default}
+.repl{margin-top:16px;padding:12px 14px;border-radius:12px;background:#E3EDF8;border:1.5px solid var(--brand)}
+.repl .ghost{margin-top:8px}
+.sent-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.sent-head h2{margin:0}
+.it{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.it img,.it .noimg{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#F1F7FD;border:1px solid var(--line)}
+.it .t{font-weight:600}.it .m{color:var(--muted);font-size:14px}
+.it .b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.st{display:inline-block;font:600 13px 'Prompt',Tahoma,sans-serif;border-radius:999px;padding:2px 10px;margin-right:6px;background:#E3EDF8;color:var(--brand)}
+.st.live{background:#E5F4EC;color:var(--ok)}.st.ai{background:#FFF6EC;color:#8A4A00}.st.x{background:#EEE;color:#666}
+.it.x .t{text-decoration:line-through;color:var(--muted)}
+@media(max-width:600px){.it{grid-template-columns:56px 1fr}.it .b{grid-column:1/-1;justify-content:flex-start}}
 .after{margin-top:22px;background:#F1F7FD;border-radius:14px;padding:16px 18px}
 .after .sm{font-size:16px;margin-bottom:10px}.after .hint{margin-top:10px}
 kbd{font:600 13px Consolas,monospace;background:#fff;border:1px solid #B8CFE6;border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
@@ -81,6 +96,7 @@ summary{cursor:pointer;font:600 16px 'Prompt',Tahoma,sans-serif;color:var(--bran
  <h2>1. แนบประกาศ</h2>
  <label class="drop" for="img"><span id="dropTxt"><b>คลิกเพื่อเลือกรูปประกาศ</b><small>หรือลากไฟล์มาวางตรงนี้ · หรือกด <kbd>Ctrl</kbd>+<kbd>V</kbd> วางรูปที่คัดลอกไว้ (เช่น จากอีเมล)</small><small>ภาพถ่าย, Infographic, ภาพหน้าจอ · ไฟล์ใหญ่ได้ ระบบย่อให้เอง</small></span><img id="pvImg" alt="" hidden></label>
  <input id="img" type="file" accept="image/*" class="sr">
+ <div id="same" class="warn" hidden></div>
  <h2 style="margin-top:22px">2. ผู้ส่ง <small class="hint" style="font-weight:400">(ติ๊กจำรหัสไว้ ครั้งต่อไปไม่ต้องกรอก)</small></h2>
  <div class="pair"><div>
  <label for="pin">รหัสผ่าน Admin</label>
@@ -96,7 +112,9 @@ summary{cursor:pointer;font:600 16px 'Prompt',Tahoma,sans-serif;color:var(--bran
  <textarea id="note" maxlength="500" style="min-height:80px"></textarea>
  <p class="hint">ไม่ต้องพิมพ์สรุปเอง Claude จะอ่านประกาศ สรุปเป็นภาษาง่าย ตั้งวันนับถอยหลัง และปิดทับชื่อ เบอร์ ลายเซ็นในรูปให้</p>
 
+ <div id="repl" class="repl" hidden></div>
  <button id="send" type="submit">ส่งประกาศ</button>
+ <div id="dup" class="warn" hidden></div>
  <div id="msg" class="msg" role="status" aria-live="polite"></div>
 
  <div class="after">
@@ -140,6 +158,11 @@ summary{cursor:pointer;font:600 16px 'Prompt',Tahoma,sans-serif;color:var(--bran
  </details>
 </form>
 
+<section class="card" id="sentCard" style="margin-top:18px">
+ <div class="sent-head"><h2>ประกาศที่ส่งแล้ว <small class="hint" style="font-weight:400">(60 วันล่าสุด · ส่งผิดกด "ยกเลิก" หรือ "ส่งฉบับแก้ไข")</small></h2><button type="button" id="reload" class="ghost">รีเฟรช</button></div>
+ <div id="sent"><p class="hint">ใส่รหัสผ่าน Admin แล้วกด "รีเฟรช" เพื่อดูรายการ</p></div>
+</section>
+
 </main>
 <script>
 'use strict';
@@ -148,7 +171,7 @@ const CATN={policy:'นโยบาย',measure:'มาตรการ',survey:'
 let API='',IMG=null;
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-fetch('config.json',{cache:'no-cache'}).then(r=>r.json()).then(c=>{API=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.api||'')?c.api:''}).catch(()=>{});
+fetch('config.json',{cache:'no-cache'}).then(r=>r.json()).then(c=>{API=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.api||'')?c.api:'';if($('pin').value)loadSent()}).catch(()=>{});
 $('pin').value=ls.get('mpm-adm-pin');$('rem').checked=!!$('pin').value;$('by').value=ls.get('mpm-adm-by');
 $('expires').min=iso(new Date());
 
@@ -157,14 +180,28 @@ function preview(){counts()}
 $('f').addEventListener('input',preview);$('f').addEventListener('change',preview);preview();
 
 /* ย่อรูปให้ด้านยาวไม่เกิน 2000px แล้วแปลงเป็น JPEG (รูปจากมือถือมักใหญ่หลาย MB) */
+/* ลายนิ้วมือรูป (dHash 64 บิต) ใช้ตรวจรูปซ้ำ */
+let HASH='',REPL=null,THUMB='';
+function dhash(img){const c=document.createElement('canvas');c.width=9;c.height=8;const g=c.getContext('2d');g.drawImage(img,0,0,9,8);
+ const d=g.getImageData(0,0,9,8).data,L=i=>d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;let bits='';
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++)bits+=L(y*9+x)>L(y*9+x+1)?'1':'0';
+ let h='';for(let i=0;i<64;i+=4)h+=parseInt(bits.slice(i,i+4),2).toString(16);return h}
+const ham=(a,b)=>{let n=0;for(let i=0;i<16;i++){let x=parseInt(a[i],16)^parseInt(b[i],16);while(x){n+=x&1;x>>=1}}return n};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let APPH=null; /* ลายนิ้วมือรูปของประกาศที่อยู่ในแอปตอนนี้ (content.json) */
+async function appHashes(){if(APPH)return APPH;APPH=[];try{const ct=await fetch('content.json',{cache:'no-cache'}).then(r=>r.json());const td=iso(new Date());
+ for(const x of (ct.items||[]).filter(x=>x.img&&(!x.expires||td<=x.expires))){try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=x.img});APPH.push({title:x.title,h:dhash(im)})}catch(e){}}}catch(e){}return APPH}
 async function loadFile(f){
+ HASH='';THUMB='';$('same').hidden=true;$('dup').hidden=true;
  IMG=null;$('pvImg').hidden=true;$('dropTxt').hidden=false;document.querySelector('.drop').classList.remove('has');if(!f)return;
  if(!/^image\//.test(f.type||'image/'))return say('bad','ไฟล์นี้ไม่ใช่รูป เลือกไฟล์ JPG หรือ PNG (ถ้าเป็น PDF ให้แคปหน้าจอแล้ววางด้วย Ctrl+V)');
  try{
   const bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)});
   const s=Math.min(1,2000/Math.max(bmp.naturalWidth,bmp.naturalHeight)),w=Math.round(bmp.naturalWidth*s),h=Math.round(bmp.naturalHeight*s);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);
-  const url=cv.toDataURL('image/jpeg',.85);IMG={type:'image/jpeg',b64:url.split(',')[1]};$('pvImg').src=url;$('pvImg').hidden=false;$('dropTxt').hidden=true;document.querySelector('.drop').classList.add('has');say('ok','แนบรูปแล้ว ✓ คลิกที่รูป ลากไฟล์ใหม่มาวาง หรือ Ctrl+V เพื่อเปลี่ยน');
+  const url=cv.toDataURL('image/jpeg',.85);IMG={type:'image/jpeg',b64:url.split(',')[1]};HASH=dhash(bmp);
+  {const t=document.createElement('canvas'),k=160/Math.max(w,h);t.width=Math.round(w*k);t.height=Math.round(h*k);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);THUMB=t.toDataURL('image/jpeg',.7)}
+  appHashes().then(list=>{const m=list.find(x=>ham(x.h,HASH)<=8);if(m&&IMG){$('same').innerHTML=`⚠ รูปนี้เหมือนประกาศ <b>${esc(m.title)}</b> ที่อยู่ในแอปอยู่แล้ว ตรวจก่อนส่งนะครับ`;$('same').hidden=false}});$('pvImg').src=url;$('pvImg').hidden=false;$('dropTxt').hidden=true;document.querySelector('.drop').classList.add('has');say('ok','แนบรูปแล้ว ✓ คลิกที่รูป ลากไฟล์ใหม่มาวาง หรือ Ctrl+V เพื่อเปลี่ยน');
  }catch(e){say('bad','เปิดรูปนี้ไม่ได้ ลองบันทึกเป็น JPG หรือ PNG แล้วเลือกใหม่')}
 }
 $('img').addEventListener('change',()=>loadFile($('img').files[0]));
@@ -184,19 +221,48 @@ $('f').addEventListener('submit',async e=>{
  if(!v('pin')){$('pin').focus();return say('bad','ใส่รหัสผ่าน Admin ก่อนส่ง (ช่องด้านซ้าย ใต้รูปประกาศ)')}
  if(!IMG&&!(v('title')&&v('summary')))return say('bad','แนบรูปประกาศก่อนส่ง (หรือกรอกหัวข้อและสรุปเองในหัวข้อด้านล่าง)');
  if(!API)return say('bad','ยังเชื่อมระบบไม่ได้ ลองรีเฟรชหน้านี้');
- const body={a:'post',pin:v('pin'),by:v('by'),note:v('note'),item:{cat,title:v('title'),key:v('key'),summary:v('summary'),urgent:$('urgent').checked,
+ const body={a:'post',pin:v('pin'),by:v('by'),note:v('note'),hash:HASH,replaces:REPL?REPL.id:'',force:FORCE,item:{cat,title:v('title'),key:v('key'),summary:v('summary'),urgent:$('urgent').checked,
   on:v('on'),due:v('due'),expires:v('expires'),source:v('source'),unit:v('unit'),keys:v('keys'),doc:$('doc').checked,pdpa:$('pdpa').checked},img:IMG};
- $('send').disabled=true;say('ok','กำลังส่ง…');
+ $('send').disabled=true;FORCE=false;$('dup').hidden=true;say('ok','กำลังส่ง…');
  try{
   const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
-  if(j.ok){ls.set('mpm-adm-pin',$('rem').checked?v('pin'):'');ls.set('mpm-adm-by',v('by'));
+  if(j.ok){ls.set('mpm-adm-pin',$('rem').checked?v('pin'):'');ls.set('mpm-adm-by',v('by'));saveThumb(j.id);setRepl(null);loadSent();
    const done=j.ai?`ส่งแล้ว ✓ (รหัสเรื่อง ${j.id}) Claude จะสรุปและปิดทับข้อมูลให้ในรอบถัดไป แล้วผู้ดูแลอนุมัติ`:`ส่งแล้ว ✓ (รหัสเรื่อง ${j.id}) รอผู้ดูแลอนุมัติ แล้วจะขึ้นแอปเอง`;
    ['title','key','summary','on','due','expires','source','unit','keys','note','img'].forEach(id=>$(id).value='');['urgent','doc','pdpa'].forEach(id=>$(id).checked=false);document.querySelectorAll('[name=cat]').forEach(x=>x.checked=false);
    IMG=null;$('img').value='';$('pvImg').hidden=true;$('dropTxt').hidden=false;document.querySelector('.drop').classList.remove('has');preview();say('ok',done)}
+  else if(j.err==='dup'){const x=j.dup||{};say('bad','ยังไม่ได้ส่ง: รูปนี้ซ้ำกับประกาศที่ส่งมาแล้ว');
+   $('dup').innerHTML=`⚠ <b>รูปนี้ซ้ำกับประกาศที่ส่งเมื่อ ${esc(when(x.sent))}</b>${x.by?' โดย '+esc(x.by):''}<br>${esc(x.title||'(ยังรอ Claude สรุป)')} · ${esc(stName(x))}
+    <div class="acts"><button type="button" class="ghost" id="dupRepl">ส่งเป็นฉบับแก้ไขของเรื่องนั้น</button><button type="button" class="ghost" id="dupForce">ส่งเป็นเรื่องใหม่</button><button type="button" class="ghost red" id="dupNo">ไม่ส่ง</button></div>`;
+   $('dup').hidden=false;$('dupRepl').onclick=()=>{setRepl({id:x.id,title:x.title||x.id});$('f').requestSubmit()};
+   $('dupForce').onclick=()=>{FORCE=true;$('f').requestSubmit()};$('dupNo').onclick=()=>{$('dup').hidden=true;say('ok','ไม่ได้ส่ง')}}
   else say('bad',{pin:'รหัสผ่าน Admin ไม่ถูกต้อง',off:'ยังไม่ได้เปิดใช้การส่งประกาศ ติดต่อผู้ดูแล',busy:'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',big:'รูปใหญ่เกินไป ลองรูปอื่น',bad:'ยังไม่ได้แนบรูปประกาศ'}[j.err]||'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
  }catch(e){say('bad','ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ต แล้วลองใหม่')}
  $('send').disabled=false;
 });
+let FORCE=false;
+function when(t){const d=new Date(t);return isNaN(d)?String(t):d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function stName(x){return /^ยกเลิก/.test(x.status)?x.status:x.live?'ขึ้นแอปแล้ว':x.status==='รอ AI'?'รอ Claude สรุป':x.status==='รออนุมัติ'?'รอผู้ดูแลอนุมัติ':(x.status||'-')}
+function saveThumb(id){if(!THUMB)return;try{const m=JSON.parse(localStorage.getItem('mpm-adm-th')||'{}');m[id]=THUMB;const ks=Object.keys(m).sort().slice(-30),o={};ks.forEach(k=>o[k]=m[k]);localStorage.setItem('mpm-adm-th',JSON.stringify(o))}catch(e){}}
+function setRepl(r){REPL=r;const b=$('repl');if(!r){b.hidden=true;$('send').textContent='ส่งประกาศ';return}
+ b.innerHTML=`✏️ <b>กำลังส่งฉบับแก้ไขแทน:</b> ${esc(r.title)}<br><span class="hint">แนบรูปที่ถูกต้อง แล้วกดส่ง · เรื่องเดิมจะถูกยกเลิกให้อัตโนมัติ</span><br><button type="button" class="ghost" id="replOff">ไม่แก้ไขแล้ว</button>`;
+ b.hidden=false;$('send').textContent='ส่งฉบับแก้ไข';$('replOff').onclick=()=>setRepl(null);scrollTo({top:0,behavior:'smooth'})}
+async function call(body){const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});return r.json()}
+async function loadSent(){const box=$('sent');if(!API||!$('pin').value.trim()){box.innerHTML='<p class="hint">ใส่รหัสผ่าน Admin แล้วกด "รีเฟรช" เพื่อดูรายการ</p>';return}
+ box.innerHTML='<p class="hint">กำลังโหลด…</p>';
+ try{const j=await call({a:'mine',pin:$('pin').value.trim()});
+  if(!j.ok){box.innerHTML=`<p class="hint">${j.err==='pin'?'รหัสผ่าน Admin ไม่ถูกต้อง':'โหลดรายการไม่ได้ ลองรีเฟรชอีกครั้ง'}</p>`;return}
+  if(!j.items.length){box.innerHTML='<p class="hint">ยังไม่มีประกาศที่ส่งใน 60 วันล่าสุด</p>';return}
+  let th={};try{th=JSON.parse(localStorage.getItem('mpm-adm-th')||'{}')}catch(e){}
+  box.innerHTML=j.items.map(x=>{const cx=/^ยกเลิก/.test(x.status),cls=cx?'x':x.live?'live':x.status==='รอ AI'?'ai':'';
+   return `<div class="it ${cx?'x':''}">${th[x.id]?`<img src="${th[x.id]}" alt="">`:'<div class="noimg"></div>'}
+    <div><div class="t">${esc(x.title||x.note||'(รอ Claude สรุป)')}</div><div class="m"><span class="st ${cls}">${esc(stName(x))}</span>${esc(when(x.sent))}${x.by?' · '+esc(x.by):''}</div></div>
+    <div class="b">${cx?'':`<button type="button" class="ghost" data-edit="${esc(x.id)}" data-title="${esc(x.title||x.note||x.id)}">ส่งฉบับแก้ไข</button><button type="button" class="ghost red" data-cancel="${esc(x.id)}" data-live="${x.live?1:''}">ยกเลิก</button>`}</div></div>`}).join('');
+ }catch(e){box.innerHTML='<p class="hint">โหลดรายการไม่ได้ ตรวจอินเทอร์เน็ต แล้วกดรีเฟรช</p>'}}
+$('sent').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),cn=e.target.closest('[data-cancel]');
+ if(ed)return setRepl({id:ed.dataset.edit,title:ed.dataset.title});
+ if(cn){const q=cn.dataset.live?'ประกาศนี้ขึ้นแอปแล้ว ยกเลิกแล้วจะถูกเอาลงจากแอปภายใน 1 นาที ยืนยันไหม?':'ยกเลิกประกาศนี้ใช่ไหม?';if(!confirm(q))return;
+  cn.disabled=true;try{const j=await call({a:'cancel',pin:$('pin').value.trim(),by:$('by').value.trim(),id:cn.dataset.cancel});say(j.ok?'ok':'bad',j.ok?'ยกเลิกแล้ว ✓':'ยกเลิกไม่สำเร็จ ลองใหม่')}catch(x){say('bad','ยกเลิกไม่สำเร็จ ตรวจอินเทอร์เน็ต')}loadSent()}});
+$('reload').addEventListener('click',loadSent);
 </script>
 </body>
 </html>
