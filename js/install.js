@@ -22,7 +22,7 @@ function initPush(){
  const base=new URL('./',location.href).pathname;
  OneSignalDeferred.push(async OS=>{
   try{await OS.init({appId:CFG.onesignalAppId,serviceWorkerPath:base.slice(1)+'sw.js',serviceWorkerParam:{scope:base},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
-   osReady=true;if(user&&user.emp)OS.User.addTags({emp:user.emp,site:user.site||''});
+   osReady=true;if(user&&user.emp)OS.User.addTags({site:user.site||''});
    OS.Notifications.addEventListener('permissionChange',g=>{if(g){log('notif_on');drawPromo()}});
    drawPromo();
   }catch(e){}
