@@ -42,11 +42,9 @@ function item(id){
  lb.onclick=()=>{
   if(!('speechSynthesis' in window)){say.textContent='เครื่องนี้ยังไม่รองรับเสียงอ่าน';return}
   try{const s=speechSynthesis;const stop=()=>{lb.dataset.on='';say.textContent='';lb.lastChild.textContent='กดฟังเสียงอ่าน'};
-   if(lb.dataset.on||s.speaking){s.cancel();stop();return}
-   log('listen',i.id);const u=new SpeechSynthesisUtterance(i.title+'. '+i.summary);u.lang='th-TH';u.rate=.9;
-   const v=s.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('th'));if(v)u.voice=v;
-   u.onend=stop;u.onerror=stop;lb.dataset.on='1';
-   s.speak(u);say.textContent=v?'กำลังอ่าน… กดอีกครั้งเพื่อหยุด':'กำลังอ่าน… ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในตั้งค่ามือถือ';lb.lastChild.textContent='หยุดอ่าน';
+   if(lb.dataset.on||s.speaking){TTS.stop();stop();return}
+   log('listen',i.id);lb.dataset.on='1';const v=TTS.speak(i.title+'. '+i.summary,stop);
+   say.textContent=v?'กำลังอ่าน… กดอีกครั้งเพื่อหยุด'+(TTS.tip(v)?' · '+TTS.tip(v):''):'กำลังอ่าน… ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาไทยในตั้งค่ามือถือ';lb.lastChild.textContent='หยุดอ่าน';
   }catch(e){say.textContent='เปิดเสียงอ่านไม่ได้ในหน้านี้'}
  };
 }

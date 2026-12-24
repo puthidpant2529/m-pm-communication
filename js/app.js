@@ -6,7 +6,7 @@ function nav(view){
  document.getElementById('menu').innerHTML=h;document.getElementById('bottom').innerHTML=h;
 }
 function route(){
- try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
+ try{if('speechSynthesis' in window)TTS.stop()}catch(e){}
  const h=location.hash.slice(1)||'home';if(!h.startsWith('item-')||h.slice(5)!==cur){endRead();cur=null}
  /* คำค้นใช้เฉพาะตอนค้นหา: ออกจากหน้าค้นหาแล้วล้างทิ้ง ยกเว้นกดกลับมาจากเรื่องที่เปิดจากผลค้นหา */
  if(h.startsWith('item-')){nav('item');item(h.slice(5));prevView='item'}
